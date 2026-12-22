@@ -3857,15 +3857,43 @@
   zeigeLobby();
 
   // Einladungslink (…#raum=ABC123) merken; nach der Anmeldung geht es direkt in den Raum
-  const hm = /#raum=([A-Za-z0-9]{5,8})/.exec(location.hash || '');
-  if (hm) Rm.auto = hm[1].toUpperCase();
-  // Mit eingetragenem Supabase beginnt die App mit der Anmeldung, sonst lokal (nur Begriffe sammeln)
-  if (konfiguriert()) {
-    zeigeSeite('login');
-    loginForm.hidden = true;
-    loginLaden.hidden = false;
-    sitzungPruefen();
-  }
+  // Einladungslink (…#raum=ABC123) merken
+const hm = /#raum=([A-Za-z0-9]{5,8})/.exec(location.hash || '');
+if (hm) Rm.auto = hm[1].toUpperCase();
+
+if (konfiguriert()) {
+    (async function () {
+      zeigeSeite('login');
+      loginLaden.hidden = false;
+      loginLaden.textContent = 'Verbindung wird hergestellt …';
+
+      // 1) Bestehende Session?
+      let session = null;
+      try {
+        const r = await db().auth.getSession();
+        if (r && r.data && r.data.session && r.data.session.user) session = r.data.session;
+      } catch (e) { /* egal */ }
+
+      // 2) Keine Session → automatisch anonym einloggen
+      if (!session) {
+        try {
+          const r = await db().auth.signInAnonymously();
+          if (r.data && r.data.session) session = r.data.session;
+        } catch (e) {
+          loginLaden.textContent = 'Anmeldung fehlgeschlagen: ' + fehlerText(e);
+          return;
+        }
+      }
+
+      if (!session || !session.user) {
+        loginLaden.textContent = 'Anmeldung fehlgeschlagen.';
+        return;
+      }
+
+      // 3) Weiter wie bisher
+      nachLogin(session.user);
+    })();
+}   
 
 })();
 </script>
