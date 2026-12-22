@@ -520,6 +520,13 @@
       <h2>Ratespiel</h2>
       <p class="raumtext" id="loginHinweis" style="margin-top:6px"></p>
       <p class="raumtext" id="loginLaden">Prüfe Anmeldung …</p>
+      <div class="raumblock" id="nameBlock" hidden>
+  <p class="raumtext">Und, wer bist du heute?</p>
+  <div class="eingabe rough-host" id="nameWrap">
+    <input id="nameEin" type="text" maxlength="20" placeholder="Dein Name" autocomplete="off" autocapitalize="words">
+  </div>
+  <button class="feld" id="btnName" type="button">Los geht's</button>
+</div>   
       <div class="raumblock" id="loginForm" hidden>
         <div class="eingabe rough-host" id="mailWrap"><input id="loginMail" class="mail" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="E-Mail"></div>
         <div class="eingabe rough-host" id="pwWrap"><input id="loginPw" type="password" autocomplete="current-password" placeholder="Passwort"></div>
@@ -1664,12 +1671,14 @@
     zuLokal();
     try { await db().auth.signOut(); } catch (e) { /* egal */ }
     Rm.user = null;
-    Rm.admin = false;   // !NEU Starten Button visuell deaktivieren
+    Rm.admin = false;
     $('loginMail').value = ''; $('loginPw').value = '';
+    $('nameBlock').hidden = true;
+    try { sessionStorage.removeItem('quiz-name'); } catch (e) { /* egal */ }
     zeigeSeite('login');
     zeigeLoginForm();
     zeigeLeiste();
-  }
+  }   
 
   /* ----- Räume ----- */
   function raeumeAnzeigen() {
@@ -3848,10 +3857,18 @@
       $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); anmelden(); } });
     });
     $('btnLoginLokal').addEventListener('click', function () { Rm.auto = ''; zuLokal(); zeigeSeite('lobby'); });
+    $('btnName').addEventListener('click', nameAbschliessen);                                                                       // NAME !NEU
+    $('nameEin').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); nameAbschliessen(); } });  // NAME !NEU
     $('btnRaeumeZurueck').addEventListener('click', function () { zeigeSeite('lobby'); });
     $('btnAbmelden').addEventListener('click', abmelden);
     $('btnRaumNeu').addEventListener('click', raumErstellen);
     $('btnBeitreten').addEventListener('click', function () { beitreten(codeEin.value); });
+    function nameAbschliessen() {                                                 // NEU NAME!
+      const n = $('nameEin').value.replace(/\s+/g, ' ').trim().slice(0, 20);      // NEU NAME!
+      if (!n) { $('nameEin').focus(); return; }                                   // NEU NAME!
+      try { sessionStorage.setItem('quiz-name', n); } catch (e) { /* egal */ }    // NEU NAME!
+      nachLogin(Rm.user, n);                                                      // NEU NAME!
+      }                                                                           // NEU NAME!
     codeEin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); beitreten(codeEin.value); } });
   }
 
@@ -3905,6 +3922,21 @@ if (konfiguriert()) {
         loginLaden.textContent = 'Anmeldung fehlgeschlagen.';
         return;
       }
+
+      // Name aus Session laden oder abfragen       // NEU ANFANG!
+      let name = '';
+      try { name = sessionStorage.getItem('quiz-name') || ''; } catch (e) { /* egal */ }
+
+      if (name) {
+        nachLogin(session.user, name);
+      } else {
+        // Namensfeld zeigen
+        Rm.user = session.user;
+        loginLaden.hidden = true;
+        loginForm.hidden = true;
+        $('nameBlock').hidden = false;
+        $('nameEin').focus();       
+      }                                               // NEU ENDE!
 
       // 3) Weiter wie bisher
       nachLogin(session.user);
