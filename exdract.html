@@ -1599,6 +1599,7 @@
     const n = begriffeListe().length;
     const bt = 'Begriffe (' + n + ')';
     if (btnBegriffe.textContent !== bt) { btnBegriffe.textContent = bt; drawRough(btnBegriffe); }
+    $('btnStarten').disabled = !Rm.admin;
     // Start-Button nur für Admins aktiv //NEU!
     const bs = $('btnStarten');
     bs.disabled = !Rm.admin;
@@ -1636,29 +1637,28 @@
   }
 
   function nachLogin(user, name) {
-  Rm.user = user;
-  Rm.name = name || String(user.email || 'Gast').split('@')[0].slice(0, 20);
-  Rm.admin = false;
-  // Prüfen, ob der Nutzer in quiz_admins steht
-  (async function () {
-    try {
-      const r = await db().from('quiz_admins').select('user_id').eq('user_id', user.id).single();
-      Rm.admin = !r.error && !!r.data;
-    } catch (e) { Rm.admin = false; }
+    Rm.user = user;
+    Rm.name = name || String(user.email || 'Gast').split('@')[0].slice(0, 20);
+    Rm.admin = false;
+    (async function () {
+      try {
+        const r = await db().rpc('quiz_ist_admin');
+        Rm.admin = (r.data === true);
+      } catch (e) { Rm.admin = false; }
+      zeigeLeiste();
+      if (seite === 'lobby') zeigeLobby();
+    })();
+    if (Rm.auto) {
+      const c = Rm.auto;
+      Rm.auto = '';
+      zeigeSeite('raum');
+      beitreten(c);
+    } else {
+      zeigeSeite('raum');
+    }
     zeigeLeiste();
-    if (seite === 'lobby') zeigeLobby();
-  })();
-  if (Rm.auto) {
-    const c = Rm.auto;
-    Rm.auto = '';
-    zeigeSeite('raum');
-    beitreten(c);
-  } else {
-    zeigeSeite('raum');
-  }
-  zeigeLeiste();
-  ladeRandom();
-}   
+    ladeRandom();
+  }     
 
   async function abmelden() {
     zuLokal();
