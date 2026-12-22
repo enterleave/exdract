@@ -749,6 +749,7 @@
   const Rm = {
     db: null, user: null, name: '', code: '', ch: null, joined: false, aktiv: false,
     stateLokal: true,    // true = das Canvas stammt aus dem lokalen Speicher
+    admin: false, // <- neu !nur Admin kann Spiel starten
     leute: [], sid: Math.random().toString(36).slice(2, 10), notiz: '', notizTimer: null, auto: '', weg: null
   };
   const Sync = { snap: new Map() };   // zuletzt abgeglichener Stand: id -> JSON
@@ -1598,6 +1599,9 @@
     const n = begriffeListe().length;
     const bt = 'Begriffe (' + n + ')';
     if (btnBegriffe.textContent !== bt) { btnBegriffe.textContent = bt; drawRough(btnBegriffe); }
+    // Start-Button nur für Admins aktiv //NEU!
+    const bs = $('btnStarten');
+    bs.disabled = !Rm.admin;
   }
 
   /* ----- Anmelden ----- */
@@ -1631,25 +1635,36 @@
     }
   }
 
-  function nachLogin(user) {
-    Rm.user = user;
-    Rm.name = String(user.email || 'Gast').split('@')[0].slice(0, 20);
-    if (Rm.auto) {
-      const c = Rm.auto;
-      Rm.auto = '';
-      zeigeSeite('raum');
-      beitreten(c);
-    } else {
-      zeigeSeite('raum');
-    }
+  function nachLogin(user, name) {
+  Rm.user = user;
+  Rm.name = name || String(user.email || 'Gast').split('@')[0].slice(0, 20);
+  Rm.admin = false;
+  // Prüfen, ob der Nutzer in quiz_admins steht
+  (async function () {
+    try {
+      const r = await db().from('quiz_admins').select('user_id').eq('user_id', user.id).single();
+      Rm.admin = !r.error && !!r.data;
+    } catch (e) { Rm.admin = false; }
     zeigeLeiste();
-    ladeRandom();
+    if (seite === 'lobby') zeigeLobby();
+  })();
+  if (Rm.auto) {
+    const c = Rm.auto;
+    Rm.auto = '';
+    zeigeSeite('raum');
+    beitreten(c);
+  } else {
+    zeigeSeite('raum');
   }
+  zeigeLeiste();
+  ladeRandom();
+}   
 
   async function abmelden() {
     zuLokal();
     try { await db().auth.signOut(); } catch (e) { /* egal */ }
     Rm.user = null;
+    Rm.admin = false;   // !NEU Starten Button visuell deaktivieren
     $('loginMail').value = ''; $('loginPw').value = '';
     zeigeSeite('login');
     zeigeLoginForm();
@@ -1927,7 +1942,8 @@
     try { await startenIntern(); } finally { startetGerade = false; }
   }
   async function startenIntern() {
-    if (!Rm.aktiv || !Rm.joined) { modiHinweis.textContent = 'Zum Spielen brauchst du einen Raum. Tippe auf „Räume“.'; return; }
+  if (!Rm.aktiv || !Rm.joined) { modiHinweis.textContent = 'Zum Spielen brauchst du einen Raum. Tippe auf „Räume“.'; return; }
+  if (!Rm.admin) { modiHinweis.textContent = 'Nur der Admin kann eine Runde starten.'; return; } // !Nur Admin kann Runde starten
     const ich = { sid: Rm.sid, name: Rm.name };
     const spieler = [ich].concat(Rm.leute.filter(function (p) { return p.sid !== Rm.sid; }).map(function (p) { return { sid: p.sid, name: p.name }; }));
     if (spieler.length < 2) { modiHinweis.textContent = 'Zum Spielen braucht es mindestens 2 Personen im Raum. Lade andere über „Einladen“ ein.'; return; }
