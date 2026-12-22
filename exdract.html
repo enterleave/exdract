@@ -340,6 +340,41 @@
   .ergebnisse .ok { color: #4f6b2e; }
   .ergebnisse .nein { color: #9a4a3a; }
   .wzreihe { gap: 4px 6px; }
+  /* Auktion */
+  .aukBild { padding: 12px; text-align: center; }
+  .aukBild img { display: block; margin: 0 auto; max-width: 100%; max-height: 46vh; object-fit: contain; }
+  .aukHoch { font-size: clamp(19px, 5.2vw, 28px); font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+  .aukKonto { text-align: center; font-size: 14px; margin-top: 4px; opacity: .85; }
+  .aukSchnell { display: flex; gap: 8px; margin: 12px 0 10px; }
+  .aukSchnell .feld { flex: 1; min-height: 46px; }
+  .feld:disabled { opacity: .45; }
+  .codezeile .eingabe input[type="number"] { letter-spacing: 0; text-transform: none; }
+  #seiteAuktion .box h2 { font-size: 22px; }
+  .aukBild img { max-height: 58vh; }
+  /* Spielmodus, Situationen, Rangliste, Abstimmung */
+  .spielmodi { display: flex; gap: 10px; flex: 0 0 auto; }
+  .spielmodi .feld { flex: 1; }
+  .sitEinst { display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto; }
+  .sitRegler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sitListe { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; }
+  .sitZeile { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 4px; border-bottom: 2px dotted rgba(74, 61, 47, .4); font-size: 15px; overflow-wrap: anywhere; }
+  .sitZeile button { flex: 0 0 auto; width: 32px; height: 32px; font: inherit; font-size: 20px; font-weight: 700; color: inherit; background: none; border: 2px solid var(--tinte); border-radius: 10px 8px 11px 9px; cursor: pointer; }
+  .rangleiste { display: flex; gap: 6px; overflow-x: auto; flex: 0 0 auto; padding: 2px 2px 4px; scrollbar-width: thin; }
+  .rangleiste .chip { white-space: nowrap; flex: 0 0 auto; }
+  .begriff.lang { font-size: clamp(18px, 4.6vw, 30px); }
+  #seiteRunde.zeichnet .begriff.lang { font-size: clamp(16px, 4vw, 24px); }
+  .vl-begriff.lang { font-size: clamp(20px, 5vw, 34px); }
+  .voteLayer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 18; display: flex; flex-direction: column; gap: 8px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(236, 223, 196, .98); }
+  .vote-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .vote-titel { font-weight: 700; font-size: 18px; }
+  .vote-richtig { font-size: clamp(16px, 4.4vw, 24px); font-weight: 700; color: var(--akzent); overflow-wrap: anywhere; }
+  .vote-info { font-size: 13px; opacity: .85; line-height: 1.4; }
+  .vote-liste { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .vote-item { display: block; width: 100%; text-align: left; padding: 9px 12px; font: inherit; font-size: 15px; color: inherit; background: var(--papier); border: 2px solid var(--tinte); border-radius: 12px 9px 13px 10px; cursor: pointer; overflow-wrap: anywhere; }
+  .vote-item.an { background: var(--sand); font-weight: 700; }
+  .vote-item:disabled { cursor: default; opacity: .55; }
+  .vote-item.erg { cursor: default; }
+  .vote-leer { padding: 12px; opacity: .7; }
   #fehlerbox {
     position: fixed; left: 12px; right: 12px; top: 8px; z-index: 99;
     padding: 8px 12px; font-size: 12px; line-height: 1.5;
@@ -382,6 +417,8 @@
     </div>
     <p class="raumInfo schmal" id="lobbyInfo" aria-live="polite"></p>
     <div class="spieler schmal" id="spielerListe"></div>
+    <div class="spielmodi schmal" id="spielmodi"></div>
+    <div class="sitEinst schmal" id="sitEinst" hidden></div>
     <div class="modi schmal" id="modi"></div>
     <div class="quellen schmal" id="quellen"></div>
     <p class="meldung mitig schmal" id="modiHinweis" aria-live="polite"></p>
@@ -504,7 +541,7 @@
     <div class="box schmal rough-host" id="raumBox">
       <p class="raumtext" id="angemeldet"></p>
       <div class="raumblock" style="margin-top:12px">
-        <p class="raumtext">Ein Raum ist eine Spielgruppe mit gemeinsamer Begriffe-Sammlung (bis zu 9 Spieler gleichzeitig).</p>
+        <p class="raumtext">Ein Raum ist eine Spielgruppe mit gemeinsamer Begriffe-Sammlung (bis zu 22 Spieler gleichzeitig).</p>
         <button class="feld" id="btnRaumNeu" type="button">Neuen Raum erstellen</button>
         <div class="trenner">oder mit Code beitreten</div>
         <div class="codezeile">
@@ -528,6 +565,7 @@
       <div class="rundenInfo" id="rundeInfo"></div>
       <div class="timer klein" id="timerKlein" hidden>00:30</div>
     </div>
+    <div class="rangleiste" id="rangleiste" aria-label="Rangliste"></div>
     <div class="begriffBox rough-host" id="begriffBox">
       <h2 class="begriff" id="begriff"></h2>
       <div class="frage"><span>?</span></div>
@@ -549,6 +587,12 @@
       <button class="feld" id="btnRaten" type="button">Raten</button>
     </div>
     <div class="popLayer" id="popLayer" aria-hidden="true"></div>
+    <div class="voteLayer" id="voteLayer" hidden>
+      <div class="vote-kopf"><div class="vote-titel" id="voteTitel">Abstimmung</div><div class="timer klein" id="voteTimer">00:15</div></div>
+      <div class="vote-richtig" id="voteRichtig"></div>
+      <div class="vote-info" id="voteInfo"></div>
+      <div class="vote-liste" id="voteListe"></div>
+    </div>
     <div class="vorlauf" id="vorlauf" hidden>
       <div class="vl-info" id="vlInfo"></div>
       <h2 class="vl-begriff" id="vlBegriff"></h2>
@@ -564,8 +608,72 @@
       <ol class="rang" id="endeRang"></ol>
       <ol class="ergebnisse" id="endeListe"></ol>
     </div>
+    <p class="meldung mitig schmal" id="endeHinweis" aria-live="polite"></p>
+    <div class="aktionen schmal">
+      <button class="feld" id="btnAukStart" type="button" hidden>Bilder versteigern</button>
+      <button class="feld" id="btnZufall" type="button" hidden>Bilder zufällig verteilen</button>
+    </div>
     <div class="aktionen schmal">
       <button class="feld" id="btnNochmal" type="button">Zur Lobby</button>
+    </div>
+  </section>
+
+  <!-- ================= Seite: Situationen sammeln ================= -->
+  <section class="seite" id="seiteSit" hidden>
+    <div class="kopfzeile schmal">
+      <button class="feld klein" id="btnSitZurueck" type="button">← Abbrechen</button>
+      <h2>Situationen</h2>
+    </div>
+    <div class="box schmal rough-host" id="sitBox">
+      <p class="raumtext" id="sitText"></p>
+      <div class="eingabe rough-host" id="sitWrap" style="margin-top:12px"><input id="sitFeld" type="text" maxlength="120" placeholder="z. B. Ein Pinguin fährt Skateboard" autocomplete="off"></div>
+      <button class="feld" id="btnSitAdd" type="button" style="margin-top:10px">Hinzufügen</button>
+      <div class="sitListe" id="sitListe"></div>
+      <p class="meldung" id="sitMeldung" aria-live="polite"></p>
+      <button class="feld" id="btnSitFertig" type="button">Fertig</button>
+    </div>
+    <div class="spieler schmal" id="sitStatus"></div>
+    <p class="meldung mitig schmal" id="sitWarte"></p>
+    <div class="aktionen schmal">
+      <button class="feld" id="btnSitLos" type="button" hidden>Spiel starten</button>
+    </div>
+  </section>
+
+  <!-- ================= Seite: Auktion ================= -->
+  <section class="seite" id="seiteAuktion" hidden>
+    <div class="rundenkopf schmal">
+      <button class="feld klein" id="btnAukBeenden" type="button">Verlassen</button>
+      <div class="rundenInfo" id="aukInfo"></div>
+      <div class="timer klein" id="aukTimer">00:30</div>
+    </div>
+    <div class="box schmal rough-host aukBild" id="aukBild" hidden>
+      <img id="aukImg" alt="Gezeichnetes Bild" hidden>
+      <p class="raumtext" id="aukBildInfo" style="margin-top:8px"></p>
+    </div>
+    <div class="box schmal rough-host" id="aukGebot">
+      <div class="aukHoch" id="aukHoch"></div>
+      <div class="aukKonto" id="aukKonto"></div>
+      <div class="aukSchnell">
+        <button class="feld" id="btnAuk1" type="button">+1</button>
+        <button class="feld" id="btnAuk5" type="button">+5</button>
+        <button class="feld" id="btnAuk10" type="button">+10</button>
+      </div>
+      <div class="codezeile">
+        <div class="eingabe rough-host" id="aukWrap"><input id="aukSumme" type="number" inputmode="numeric" min="1" step="1" placeholder="Dein Gebot" autocomplete="off"></div>
+        <button class="feld" id="btnBieten" type="button">Bieten</button>
+      </div>
+      <p class="meldung mitig" id="aukMeldung" aria-live="polite"></p>
+    </div>
+    <div class="box schmal rough-host" id="aukErgebnisBox" hidden>
+      <h2>Ergebnis</h2>
+      <ol class="ergebnisse" id="aukErgebnis"></ol>
+      <h3>Deine Bilder</h3>
+      <div class="raumliste" id="aukDownloads"></div>
+      <p class="meldung" id="aukKeine"></p>
+    </div>
+    <div class="spieler schmal" id="aukSpieler"></div>
+    <div class="aktionen schmal" id="aukAktionen" hidden>
+      <button class="feld" id="btnAukLobby" type="button">Zur Lobby</button>
     </div>
   </section>
 
@@ -591,7 +699,30 @@
   const KARTE_STD = '#faf3e3';
   const AKTIV = '#dcc496', NORMAL = '#faf3e3';
   const RAND = 12;            // Mindestabstand zum Canvas-Rand
-  const MAX_SPIELER = 9;
+  const MAX_SPIELER = 22;
+  // Wertung (hier anpassen)
+  const P_ERSTER = 60;       // Punkte für die erste richtige Antwort
+  const P_MIN = 2;           // Untergrenze für alle, die danach richtig raten
+  const P_FAKTOR = 0.8;      // jede weitere richtige Antwort: Vorgänger x 0,8 (exponentiell abwärts)
+  const P_NICHT = 1;         // nicht erraten
+  const P_ERKL_OK = 30;      // Erklärende/Zeichnende: wenn mindestens eine Person richtig lag
+  const P_ERKL_NICHT = 1;    // Erklärende/Zeichnende: wenn niemand richtig lag
+  const punkteFuerRang = k => Math.max(P_MIN, Math.round(P_ERSTER * Math.pow(P_FAKTOR, k)));
+  // Zeichnen live senden: ungefähr so viele Nachrichten pro Sekunde insgesamt (Supabase Free: 100/s, Pro: 500/s)
+  const EVENTS_ZEICHNEN = 60;
+  // Auktion (Millisekunden)
+  const AUK_ZEIT = 30000;    // Zeit pro Bild
+  const AUK_NACH = 10000;    // Gebot in den letzten 10 s setzt die Restzeit auf 10 s
+  const AUK_PAUSE = 5000;    // Pause nach dem Zuschlag
+  // Spielmodus „Situationen“
+  const P_SIT = 60;          // Punkte für eine richtig erratene Situation (alle, die sie erraten)
+  const P_VOTE = 5;          // Punkte pro Stimme für einen Vorschlag
+  const VOTE_ZEIT = 15000;   // Abstimmung (ms)
+  const VOTE_STIMMEN = 5;    // Stimmen pro Person und Bild
+  const VOTE_ERG = 7000;     // Anzeige des Ergebnisses (ms)
+  const SIT_SCHWELLE = 0.7;  // Ähnlichkeit (0–1), ab der eine Beschreibung als „erraten“ gilt
+  const SIT_MAX_PRO = 5;     // Situationen pro Person
+  const SIT_VERSUCHE = 5;    // Versuche pro Person
   const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
 
   const $ = id => document.getElementById(id);
@@ -1153,7 +1284,7 @@
   /* ================= Seiten ================= */
   const seiten = {
     lobby: $('seiteLobby'), canvas: $('seiteCanvas'), regeln: $('seiteRegeln'),
-    runde: $('seiteRunde'), ende: $('seiteEnde'), raum: $('seiteRaum'), login: $('seiteLogin')
+    runde: $('seiteRunde'), ende: $('seiteEnde'), raum: $('seiteRaum'), login: $('seiteLogin'), auktion: $('seiteAuktion'), sit: $('seiteSit')
   };
   let seite = 'lobby';
   let stageScroll = { x: 0, y: 0 };
@@ -1164,6 +1295,7 @@
       select(null);
     }
     if (seite === 'runde' && name !== 'runde') rundeStoppen();
+    if (seite === 'auktion' && name !== 'auktion') auktionStoppen();
     seite = name;
     Object.keys(seiten).forEach(function (k) { seiten[k].hidden = k !== name; });
     if (name === 'canvas') {
@@ -1315,7 +1447,7 @@
 
   /* ================= Wörter-Pools (woerter.js) ================= */
   const POOL_KEY = 'quiz-quellen-v1';
-  const POOLS = ['Pop', 'IT', 'Random', 'World', 'Magic'];
+  const POOLS = ['Pop', 'IT', 'X-Mas', 'Random', 'World', 'Magic'];
   const bereinigt = a => (Array.isArray(a) ? a : []).map(function (w) { return String(w == null ? '' : w).replace(/\s+/g, ' ').trim().slice(0, 40); }).filter(Boolean);
   function eindeutig(liste) {
     const g = new Set(), out = [];
@@ -1684,7 +1816,7 @@
     zeigeLeiste();
     if (seite === 'lobby') zeigeLobby();
     // Spiel: sind alle noch da?
-    if (Sp.aktiv && (seite === 'runde' || seite === 'ende')) {
+    if (Sp.aktiv && (seite === 'runde' || seite === 'ende' || seite === 'auktion' || seite === 'sit')) {
       const da = function (sid) { return Rm.leute.some(function (p) { return p.sid === sid; }); };
       if (!istHost()) {
         if (da(Sp.hostSid)) { clearTimeout(Rm.weg); Rm.weg = null; }
@@ -1718,20 +1850,33 @@
       case 'rEnde':
         if (Sp.aktiv && m.f === Sp.hostSid && !istHost() && m.i === G.i) {
           if (m.p && typeof m.p === 'object') G.punkte = m.p;
-          zeigeRundeEnde(String(m.g), String(m.w || ''), String(m.b || ''));
+          zeigeRundeEnde(String(m.g), String(m.b || ''), (m.pr && typeof m.pr === 'object') ? m.pr : {});
         }
         break;
       case 'ende':
         if (Sp.aktiv && m.f === Sp.hostSid && !istHost()) {
           G.punkte = (m.p && typeof m.p === 'object') ? m.p : {};
           G.ergebnis = Array.isArray(m.e) ? m.e : [];
+          G.zahlZ = +m.z || 0;
           zeigeEnde();
         }
         break;
       case 'abbruch':
         if (Sp.aktiv && m.f === Sp.hostSid && !istHost()) { rundeStoppen(); Sp.aktiv = false; zeigeSeite('lobby'); modiHinweis.textContent = 'Das Spiel wurde beendet.'; }
         break;
-      case 'weg': if (istHost() && Sp.aktiv) { G.weg[m.f] = true; pruefeSpieler(); } break;
+      case 'weg': if (istHost() && Sp.aktiv) { G.weg[m.f] = true; pruefeSpieler(); if (seite === 'sit') sitStatusSenden(); } break;
+      case 'astart': gastAuktion(m); break;
+      case 'zuf': gastZufall(m); break;
+      case 'sitstart': gastSit(m); break;
+      case 'sitn': case 'sitok': sitHostEmpfang(m); break;
+      case 'sits': sitStatusEmpfangen(m); break;
+      case 'vor': if (Sp.aktiv && m.f === Sp.hostSid && !istHost() && m.i === G.i && Array.isArray(m.l)) zeigeVote(m.l, +m.r); break;
+      case 'vstimme': if (istHost()) hostStimme(m.f, +m.i, +m.id); break;
+      case 'vErg': if (Sp.aktiv && m.f === Sp.hostSid && !istHost() && m.i === G.i) zeigeVoteErgebnis(m); break;
+      case 'bid': if (istHost()) gebot(m.f, +m.k, +m.v); break;
+      case 'ab': aukUpdate(m); break;
+      case 'az': aukZuschlagEmpfangen(m); break;
+      case 'ae': aukEndeEmpfangen(m); break;
       case 'blatt': blattEmpfangen(m); break;
       case 's': strichEmpfangen(m); break;
     }
@@ -1739,11 +1884,13 @@
 
   /* ================= Spiel ================= */
   // Sp: das laufende Spiel. Der Gastgeber (wer „Starten“ tippt) entscheidet alles, die anderen spiegeln es.
-  const Sp = { aktiv: false, hostSid: '', spieler: [] };   // spieler: [{ sid, name }]
+  const Sp = { aktiv: false, hostSid: '', spieler: [], spiel: '' };   // spieler: [{ sid, name }]
   const G = {
     runden: [], terms: [], i: 0, erkl: '', ich: false, begriff: '', termFuer: {},
     laeuft: false, ended: false, endAt: 0, timer: null, vorlauf: null, weiter: null,
-    versuche: {}, meine: 0, punkte: {}, weg: {}, ergebnis: [], falsch: [], blattOffen: null
+    versuche: {}, meine: 0, punkte: {}, weg: {}, ergebnis: [], falsch: [], blattOffen: null,
+    richtig: {}, reihe: 0, ichRichtig: false, rundePunkte: {}, bildGesichert: -1, zahlZ: 0,
+    vorschl: [], meineN: new Set(), voteH: null, vote: null, voteT: null, voteC: null, endeTerm: ''
   };
   function istHost() { return Sp.aktiv && Sp.hostSid === Rm.sid; }
   function nameVon(sid) {
@@ -1785,6 +1932,7 @@
     const spieler = [ich].concat(Rm.leute.filter(function (p) { return p.sid !== Rm.sid; }).map(function (p) { return { sid: p.sid, name: p.name }; }));
     if (spieler.length < 2) { modiHinweis.textContent = 'Zum Spielen braucht es mindestens 2 Personen im Raum. Lade andere über „Einladen“ ein.'; return; }
     if (spieler.length > MAX_SPIELER) { modiHinweis.textContent = 'Höchstens ' + MAX_SPIELER + ' Spieler.'; return; }
+    if (spielmodus === 'sit') { sitStarten(spieler); return; }
     const aktiv = MODI.filter(function (m) { return einst[m.id].an; });
     if (!aktiv.length) { modiHinweis.textContent = 'Wähle mindestens einen Spielmodus aus.'; return; }
     // Kopieren: gesammelte Begriffe wandern bei Spielbeginn in den Pool „Random“ (Datenbank)
@@ -1808,13 +1956,14 @@
     modiHinweis.textContent = '';
     mischen(pool);
     rundeStoppen();
-    Sp.aktiv = true; Sp.hostSid = Rm.sid; Sp.spieler = spieler;
+    Sp.aktiv = true; Sp.hostSid = Rm.sid; Sp.spieler = spieler; Sp.spiel = uid();
+    G.bildGesichert = -1; G.zahlZ = 0;
     G.runden = runden; G.terms = pool.slice(0, runden.length);
     G.i = 0; G.ergebnis = []; G.weg = {}; G.termFuer = {};
     G.punkte = {};
     spieler.forEach(function (p) { G.punkte[p.sid] = 0; });
     // Die Begriffe verlassen den Gastgeber erst, wenn jemand in einer Runde dran ist.
-    sendeRaum('start', { ps: spieler, plan: runden });
+    sendeRaum('start', { ps: spieler, plan: runden, sp: Sp.spiel });
     zeigeSeite('runde');
     hostRunde();
   }
@@ -1824,7 +1973,8 @@
     if (!m.ps.some(function (p) { return p && p.sid === Rm.sid; })) return;   // nicht für mich
     if (istHost()) return;
     rundeStoppen();
-    Sp.aktiv = true; Sp.hostSid = m.f;
+    Sp.aktiv = true; Sp.hostSid = m.f; Sp.spiel = String(m.sp || '').slice(0, 30);
+    G.bildGesichert = -1; G.zahlZ = 0;
     Sp.spieler = m.ps.slice(0, MAX_SPIELER).map(function (p) { return { sid: String(p.sid), name: String(p.name || '?').slice(0, 20) }; });
     G.runden = m.plan; G.terms = []; G.i = 0; G.ergebnis = []; G.weg = {}; G.termFuer = {};
     G.punkte = {};
@@ -1855,6 +2005,8 @@
     clearInterval(G.timer); G.timer = null;
     clearInterval(G.vorlauf); G.vorlauf = null;
     clearTimeout(G.weiter); G.weiter = null;
+    clearTimeout(G.voteT); G.voteT = null; clearInterval(G.voteC); G.voteC = null; G.voteH = null; G.vote = null;
+    voteLayer.hidden = true;
     G.laeuft = false;
     vorlaufEl.hidden = true;
     stift.down = false;
@@ -1878,8 +2030,10 @@
     if (!R || G.ich) return;
     const u = R.versuche === null ? null : R.versuche - G.meine;
     if (!G.laeuft) { ratenSperre(true, G.ended ? 'Runde vorbei' : 'Gleich geht’s los …'); return; }
+    if (G.ichRichtig) { ratenSperre(true, 'Richtig! Warte auf die anderen …'); return; }
     if (u !== null && u <= 0) { ratenSperre(true, 'Keine Versuche mehr'); return; }
-    ratenSperre(false, u === null ? 'Dein Begriff …' : 'Dein Begriff · noch ' + u + (u === 1 ? ' Versuch' : ' Versuche'));
+    const wort = R.sit ? 'Deine Beschreibung' : 'Dein Begriff';
+    ratenSperre(false, u === null ? wort + ' …' : wort + ' · noch ' + u + (u === 1 ? ' Versuch' : ' Versuche'));
   }
 
   function ratenListeZeigen() {
@@ -1907,12 +2061,18 @@
     G.erkl = erkSid; G.ich = erkSid === Rm.sid;
     G.begriff = G.ich ? term : '';
     G.versuche = {}; G.meine = 0; G.ended = false; G.falsch = [];
+    G.richtig = {}; G.reihe = 0; G.ichRichtig = false; G.rundePunkte = {};
+    G.vorschl = []; G.meineN = new Set(); G.voteH = null; G.vote = null; G.endeTerm = '';
     const zeichnet = R.modus === 'zeichnen';
     const modus = MODI.find(function (m) { return m.id === R.modus; }) || MODI[0];
     seiteRundeEl.classList.toggle('ratend', !G.ich);
     seiteRundeEl.classList.toggle('zeichnet', zeichnet);
-    rundeInfo.textContent = R.name + ' · Runde ' + R.nr + ' von ' + R.von;
+    rundeInfo.textContent = R.name + ' · Runde ' + R.nr + ' von ' + R.von + ' · ' + (G.punkte[Rm.sid] || 0) + ' P.';
     begriffEl.textContent = G.begriff;
+    begriffEl.classList.toggle('lang', !!R.sit);
+    vlBegriff.classList.toggle('lang', !!R.sit);
+    ratenFeld.maxLength = R.sit ? 120 : 40;
+    rangZeigen();
     rundeMeldung.textContent = '';
     chatEl.innerHTML = '';
     popLayer.innerHTML = '';
@@ -1974,7 +2134,7 @@
   function tick() {
     const rest = Math.max(0, Math.ceil((G.endAt - performance.now()) / 1000));
     zeitAnzeigen(rest);
-    if (rest <= 0 && istHost()) rundeEnde('zeit', '');
+    if (rest <= 0 && istHost()) rundeEnde('zeit');
   }
 
   /* ----- Raten ----- */
@@ -1984,6 +2144,7 @@
     if (!x) return;
     const R = G.runden[G.i];
     if (R.versuche !== null && G.meine >= R.versuche) return;
+    if (R.sit) G.meineN.add(norm(x));
     ratenFeld.value = '';
     if (istHost()) raten(Rm.sid, x, G.i);
     else sendeRaum('g', { i: G.i, x: x });
@@ -1993,30 +2154,41 @@
   // nur der Gastgeber prüft die Versuche
   function raten(sid, x, i) {
     if (!istHost() || !G.laeuft || i !== G.i) return;
-    if (sid === G.erkl || G.weg[sid]) return;
+    if (sid === G.erkl || G.weg[sid] || G.richtig[sid]) return;
     if (!Sp.spieler.some(function (p) { return p.sid === sid; })) return;
-    x = String(x || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    if (!x) return;
     const R = G.runden[G.i];
+    x = String(x || '').replace(/\s+/g, ' ').trim().slice(0, R && R.sit ? 120 : 40);
+    if (!x) return;
     const n = G.versuche[sid] || 0;
     if (R.versuche !== null && n >= R.versuche) return;
     G.versuche[sid] = n + 1;
-    const ok = norm(x) === norm(G.terms[G.i]);
-    const m = { i: G.i, s: sid, n: nameVon(sid), x: ok ? '' : x, ok: ok, v: n + 1 };
+    const ok = R.sit ? aehnlich(x, G.terms[G.i]) : norm(x) === norm(G.terms[G.i]);
+    if (R.sit && !ok) G.vorschl.push({ sid: sid, x: x });
+    let pt = 0;
+    if (ok) {
+      pt = R.sit ? P_SIT : punkteFuerRang(G.reihe);
+      G.reihe++;
+      G.richtig[sid] = pt;
+      G.rundePunkte[sid] = pt;
+      G.punkte[sid] = (G.punkte[sid] || 0) + pt;
+    }
+    const m = { i: G.i, s: sid, n: nameVon(sid), x: (ok || R.sit) ? '' : x, ok: ok, v: n + 1, pt: pt, h: (R.sit && !ok) ? 1 : 0 };
     sendeRaum('c', m);
     chatEmpfangen(m);
-    if (ok) { rundeEnde('richtig', sid); return; }
     pruefeErschoepft();
   }
 
+  // Die Runde endet, sobald alle (außer der erklärenden Person) richtig lagen oder keine Versuche mehr haben
   function pruefeErschoepft() {
     const R = G.runden[G.i];
-    if (!istHost() || !G.laeuft || !R || R.versuche === null) return;
+    if (!istHost() || !G.laeuft || !R) return;
     const rater = Sp.spieler.filter(function (p) { return !G.weg[p.sid] && p.sid !== G.erkl; });
-    if (rater.length && rater.every(function (p) { return (G.versuche[p.sid] || 0) >= R.versuche; })) rundeEnde('versuche', '');
+    if (!rater.length) { rundeEnde('weg'); return; }
+    const fertig = function (p) { return G.richtig[p.sid] || (R.versuche !== null && (G.versuche[p.sid] || 0) >= R.versuche); };
+    if (rater.every(fertig)) rundeEnde(rater.every(function (p) { return G.richtig[p.sid]; }) ? 'alle' : 'versuche');
   }
 
-  function chatZeile(name, text, ok, info) {
+  function chatZeile(name, text, ok, info, pt) {
     const d = document.createElement('div');
     d.className = 'msg' + (ok ? ' ok' : '');
     if (info) d.textContent = info;
@@ -2024,7 +2196,7 @@
       const b = document.createElement('b');
       b.textContent = ok ? name : name + ':';
       d.appendChild(b);
-      d.appendChild(document.createTextNode(ok ? ' got it!' : ' ' + text));
+      d.appendChild(document.createTextNode(ok ? ' got it!' + (pt ? ' +' + pt : '') : ' ' + text));
     }
     chatEl.appendChild(d);
     chatEl.scrollTop = chatEl.scrollHeight;
@@ -2036,9 +2208,16 @@
     const name = String(m.n || '?').slice(0, 20);
     const x = String(m.x || '').slice(0, 40);
     const R = G.runden[G.i];
-    if (m.s === Rm.sid) { G.meine = +m.v || G.meine + 1; ratenAnzeige(); }
+    if (m.s === Rm.sid) {
+      G.meine = +m.v || G.meine + 1;
+      if (m.ok) { G.ichRichtig = true; rundeMeldung.textContent = 'Richtig! +' + (+m.pt || 0) + ' Punkte'; }
+      ratenAnzeige();
+    }
+    if (m.ok && m.pt && !istHost()) G.punkte[m.s] = (G.punkte[m.s] || 0) + (+m.pt || 0);
+    rangZeigen();
+    if (m.h) return;       // Situationen: falsche Vorschläge bleiben bis zur anonymen Abstimmung verborgen
     const zeichnet = R && R.modus === 'zeichnen';
-    chatZeile(name, x, !!m.ok);
+    chatZeile(name, x, !!m.ok, '', +m.pt || 0);
     if (m.ok) {
       popWort(name + ' got it!', 'ok');
     } else {
@@ -2072,37 +2251,45 @@
   }
 
   /* ----- Rundenende und Wertung ----- */
-  // Gastgeber beendet die Runde
-  function rundeEnde(grund, siegerSid) {
+  // Gastgeber beendet die Runde und verteilt die restlichen Punkte
+  function rundeEnde(grund) {
     if (!istHost() || !G.laeuft) return;
     const term = G.terms[G.i];
-    if (grund === 'richtig') {
-      G.punkte[siegerSid] = (G.punkte[siegerSid] || 0) + 1;
-      G.punkte[G.erkl] = (G.punkte[G.erkl] || 0) + 1;
-    }
-    G.ergebnis.push({ m: G.runden[G.i].name, b: term, w: grund === 'richtig' ? siegerSid : '', e: G.erkl, ok: grund === 'richtig' });
-    sendeRaum('rEnde', { i: G.i, g: grund, w: siegerSid || '', b: term, p: G.punkte });
-    zeigeRundeEnde(grund, siegerSid || '', term);
-    G.weiter = setTimeout(naechste, 4500);
+    Sp.spieler.forEach(function (p) {
+      if (G.weg[p.sid] || G.richtig[p.sid]) return;     // wer richtig lag, hat seine Punkte schon
+      const pt = p.sid === G.erkl ? (G.reihe > 0 ? P_ERKL_OK : P_ERKL_NICHT) : (G.runden[G.i].sit ? 0 : P_NICHT);
+      G.rundePunkte[p.sid] = pt;
+      G.punkte[p.sid] = (G.punkte[p.sid] || 0) + pt;
+    });
+    G.ergebnis.push({ m: G.runden[G.i].name, b: term, e: G.erkl, n: G.reihe, ok: G.reihe > 0 });
+    sendeRaum('rEnde', { i: G.i, g: grund, b: term, p: G.punkte, pr: G.rundePunkte });
+    zeigeRundeEnde(grund, term, G.rundePunkte);
+    if (G.runden[G.i].sit) voteStart();      // Situationen: erst Abstimmung, dann weiter
+    else G.weiter = setTimeout(naechste, 4500);
   }
 
-  function zeigeRundeEnde(grund, siegerSid, term) {
+  function zeigeRundeEnde(grund, term, pr) {
     clearInterval(G.timer); G.timer = null;
     clearInterval(G.vorlauf); G.vorlauf = null;
     vorlaufEl.hidden = true;
     strichSenden();
     G.laeuft = false; G.ended = true;
     stift.down = false; Z.cur = null; Z.vor = null;
+    const Rr = G.runden[G.i];
+    G.endeTerm = term;
+    if (!(Rr && Rr.sit)) bildSichern(term, []);       // zeichnende Person: Bild speichern (Situationen: erst nach der Abstimmung)
     let t;
-    if (grund === 'richtig') t = nameVon(siegerSid) + ' got it! Gesucht: ' + term;
+    if (grund === 'alle') t = 'Alle haben es erraten! Gesucht: ' + term;
     else if (grund === 'zeit') t = 'Zeit abgelaufen. Gesucht war: ' + term;
     else if (grund === 'versuche') t = 'Keine Versuche mehr. Gesucht war: ' + term;
     else t = 'Die Runde endet. Gesucht war: ' + term;
+    if (Rr && Rr.sit) t = t.replace('Gesucht: ', 'Richtig war: ').replace('Gesucht war: ', 'Richtig war: ');
+    const mein = pr && pr[Rm.sid];
+    if (mein) t += ' · Du: +' + mein + ' P.';
     rundeMeldung.textContent = t;
-    if (grund !== 'richtig') {
-      chatZeile('', '', false, 'Gesucht war: ' + term);
-      popWort(term, 'zeig');
-    }
+    chatZeile('', '', false, (Rr && Rr.sit ? 'Richtig war: ' : 'Gesucht war: ') + term);
+    if (!(Rr && Rr.sit)) popWort(term, 'zeig');
+    rangZeigen();
     ratenAnzeige();
     if (!G.ich) ratenListeEl.classList.add('fertig');
   }
@@ -2113,7 +2300,8 @@
     if (!istHost() || !Sp.aktiv) return;
     G.i++;
     if (G.i >= G.runden.length) {
-      sendeRaum('ende', { p: G.punkte, e: G.ergebnis });
+      G.zahlZ = G.runden.filter(function (r) { return r.modus === 'zeichnen'; }).length;
+      sendeRaum('ende', { p: G.punkte, e: G.ergebnis, z: G.zahlZ });
       zeigeEnde();
     } else {
       hostRunde();
@@ -2139,9 +2327,10 @@
     G.ergebnis.forEach(function (e) {
       const li = document.createElement('li');
       li.className = e.ok ? 'ok' : 'nein';
-      li.textContent = e.ok ? '✓ ' + e.b + ' · ' + nameVon(e.w) : '✗ ' + e.b;
+      li.textContent = e.ok ? '✓ ' + e.b + ' · ' + e.n + (e.n === 1 ? ' Person richtig' : ' Personen richtig') : '✗ ' + e.b;
       el.appendChild(li);
     });
+    auktionVorbereiten();
   }
 
   /* ----- Spieler weg / Spiel abbrechen ----- */
@@ -2150,7 +2339,7 @@
     if (!istHost() || seite !== 'runde') return;
     const aktive = Sp.spieler.filter(function (p) { return !G.weg[p.sid]; });
     if (aktive.length < 2) { beenden(true, 'Zu wenige Spieler – das Spiel wurde beendet.'); return; }
-    if (G.laeuft && G.weg[G.erkl]) { rundeEnde('weg', ''); return; }
+    if (G.laeuft && G.weg[G.erkl]) { rundeEnde('weg'); return; }
     pruefeErschoepft();
   }
   function spielerWeg() {
@@ -2347,7 +2536,7 @@
   // Freihand-Punkte gebündelt senden (ca. 16 Nachrichten pro Sekunde)
   function planeSenden() {
     if (!Sp.aktiv || Z.tm) return;
-    Z.tm = setTimeout(strichSenden, 60);
+    Z.tm = setTimeout(strichSenden, Math.max(60, Math.round(Sp.spieler.length * 1000 / EVENTS_ZEICHNEN)));
   }
   function strichSenden() {
     clearTimeout(Z.tm); Z.tm = null;
@@ -2521,6 +2710,1064 @@
     zeigeWerkzeuge();
   }
 
+  /* ================= Bilder: Sammelkarte mit Weihnachtsrahmen ================= */
+  const KARTE_TITEL = 'Fachinformatrix Trading Cards | X-Mas Edition';
+  const datumText = function (iso) {
+    let d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  };
+  function bildAlsBild(src) {
+    return new Promise(function (ok, fehl) {
+      const im = new Image();
+      im.onload = function () { ok(im); };
+      im.onerror = function () { fehl(new Error('Bild konnte nicht gelesen werden')); };
+      im.src = src;
+    });
+  }
+
+  // q = fertige Zeichnung (Bild oder Canvas, nur das Blatt), meta = { term, artist, owner, datum, top: [], sit }
+  // outW = Breite der Ausgabe in Pixeln (leer = volle Auflösung)
+  function rahmenBild(q, meta, outW) {
+    const sit = !!meta.sit;
+    const CB = 18, SIDE = 66, TOPH = 104, BH = sit ? 270 : 190;
+    const qw = q.naturalWidth || q.width, qh = q.naturalHeight || q.height;
+    const bh = Math.round(BW * qh / qw);
+    const W = BW + 2 * SIDE, H = TOPH + bh + BH;
+    const S = outW ? outW / W : Math.max(1, Math.min(2, qw / BW));
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * S); c.height = Math.round(H * S);
+    const x = c.getContext('2d');
+    x.scale(S, S);
+    let hs = 7;
+    for (const ch of String(meta.artist || '') + String(meta.term || '')) hs = (hs * 31 + ch.charCodeAt(0)) | 0;
+    const r = rng(hs);
+    const FONT = function (px) { return 'italic 700 ' + px + 'px Georgia, "Times New Roman", serif'; };
+
+    // Zuckerstangen-Außenband
+    x.save();
+    x.beginPath(); x.rect(0, 0, W, H); x.rect(CB, CB, W - 2 * CB, H - 2 * CB); x.clip('evenodd');
+    x.fillStyle = '#f7f1e3'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#c0283d'; x.lineWidth = 11;
+    for (let k = -H; k < W; k += 28) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + H, H); x.stroke(); }
+    x.restore();
+    // Tannengrünes Band
+    x.fillStyle = '#1f5a3a'; x.fillRect(CB, CB, W - 2 * CB, H - 2 * CB);
+
+    const farben = ['#c0283d', '#d9b24c', '#3b6fb0', '#e8e2d0', '#b4376b'];
+    function kugel(cx, cy, rad) {
+      x.strokeStyle = '#d9b24c'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(cx, cy - rad - 8); x.lineTo(cx, cy - rad); x.stroke();
+      x.fillStyle = '#d9b24c'; x.fillRect(cx - 3, cy - rad - 3, 6, 4);
+      x.fillStyle = farben[Math.floor(r() * farben.length)];
+      x.beginPath(); x.arc(cx, cy, rad, 0, 7); x.fill();
+      x.fillStyle = 'rgba(255,255,255,.55)';
+      x.beginPath(); x.arc(cx - rad * 0.35, cy - rad * 0.35, rad * 0.28, 0, 7); x.fill();
+    }
+    function flocke(cx, cy, s) {
+      x.strokeStyle = 'rgba(255,255,255,.88)'; x.lineWidth = 2; x.lineCap = 'round';
+      for (let a = 0; a < 3; a++) {
+        const w = a * Math.PI / 3;
+        x.beginPath();
+        x.moveTo(cx - Math.cos(w) * s, cy - Math.sin(w) * s);
+        x.lineTo(cx + Math.cos(w) * s, cy + Math.sin(w) * s);
+        x.stroke();
+      }
+    }
+    function blatt(cx, cy, ang, len) {
+      x.save(); x.translate(cx, cy); x.rotate(ang);
+      x.fillStyle = '#2f9a55'; x.strokeStyle = '#0f3a22'; x.lineWidth = 1.5;
+      x.beginPath(); x.moveTo(0, 0);
+      x.quadraticCurveTo(len * 0.5, -len * 0.4, len, 0);
+      x.quadraticCurveTo(len * 0.5, len * 0.4, 0, 0);
+      x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(len * 0.88, 0); x.stroke();
+      x.restore();
+    }
+    function stechpalme(cx, cy, ang) {
+      blatt(cx, cy, ang - 0.55, 30); blatt(cx, cy, ang + 0.55, 30);
+      x.fillStyle = '#c0283d';
+      [[0, 0], [8, 4], [-5, 8]].forEach(function (p) { x.beginPath(); x.arc(cx + p[0], cy + p[1], 5.5, 0, 7); x.fill(); });
+    }
+    const yB1 = TOPH + bh;                          // Unterkante des Bildes
+    // Seiten: Kugeln und Schneeflocken im Wechsel
+    let t = 0;
+    for (let py = TOPH + 56; py < yB1 - 30; py += 64, t++) {
+      if (t % 2) { flocke(42, py, 11); flocke(W - 42, py, 11); } else { kugel(42, py, 10); kugel(W - 42, py, 10); }
+    }
+    // oben: Kugel und Flocke links und rechts neben dem Titel
+    kugel(112, 58, 11); flocke(160, 56, 12); kugel(W - 112, 58, 11); flocke(W - 160, 56, 12);
+    stechpalme(CB + 30, CB + 30, Math.PI / 4);
+    stechpalme(W - CB - 30, CB + 30, 3 * Math.PI / 4);
+    stechpalme(CB + 30, H - CB - 30, -Math.PI / 4);
+    stechpalme(W - CB - 30, H - CB - 30, -3 * Math.PI / 4);
+
+    // Titel oben
+    x.textBaseline = 'middle'; x.textAlign = 'center';
+    let tp = 44;
+    do { x.font = FONT(tp); tp -= 2; } while (x.measureText(KARTE_TITEL).width > W * 0.58 && tp > 14);
+    x.fillStyle = '#f6e7b8';
+    x.fillText(KARTE_TITEL, W / 2, (CB + TOPH) / 2 + 2);
+
+    // das Bild selbst
+    x.fillStyle = '#fbf6e8'; x.fillRect(SIDE, TOPH, BW, bh);
+    try { x.drawImage(q, SIDE, TOPH, BW, bh); } catch (e) { /* ohne Bild */ }
+    x.strokeStyle = '#d9b24c'; x.lineWidth = 5;
+    x.strokeRect(SIDE - 2.5, TOPH - 2.5, BW + 5, bh + 5);
+
+    // Hilfen für Text
+    x.textBaseline = 'top';
+    const passend = function (text, maxB, start, min) {
+      let px = start;
+      do { x.font = FONT(px); px -= 2; } while (x.measureText(text).width > maxB && px + 2 > min);
+      return px + 2;
+    };
+    const kuerzen = function (text, maxB) {
+      if (x.measureText(text).width <= maxB) return text;
+      let s = text;
+      while (s.length > 1 && x.measureText(s + '…').width > maxB) s = s.slice(0, -1);
+      return s + '…';
+    };
+    const umbruch = function (text, maxB) {
+      const woerter = String(text).split(' '), zeilen = [];
+      let z = '';
+      woerter.forEach(function (w) {
+        const probe = z ? z + ' ' + w : w;
+        if (z && x.measureText(probe).width > maxB) { zeilen.push(z); z = w; } else z = probe;
+      });
+      if (z) zeilen.push(z);
+      return zeilen;
+    };
+    const xl = CB + 78, xr = W - CB - 78, maxL = W * 0.42, maxR = W * 0.40;
+    const yT = yB1 + 20;
+    const yUnten = H - CB - 74;                     // Zeile für Artist / Owner
+
+    // links: Gesucht + Artist
+    x.textAlign = 'left';
+    x.fillStyle = '#d9b24c'; x.font = FONT(24);
+    x.fillText('Gesucht:', xl, yT);
+    const hoehe = yUnten - 10 - (yT + 34);
+    let px = 34, zeilen;
+    for (;;) {
+      x.font = FONT(px);
+      zeilen = umbruch(meta.term || '', maxL);
+      if ((zeilen.length * px * 1.2 <= hoehe) || px <= 16) break;
+      px -= 2;
+    }
+    x.fillStyle = '#f6e7b8';
+    let yy = yT + 34;
+    zeilen.forEach(function (z) { x.fillText(kuerzen(z, maxL), xl, yy); yy += px * 1.2; });
+    x.fillStyle = '#d9b24c';
+    passend('Artist: ' + meta.artist, maxL, 28, 14);
+    x.fillText(kuerzen('Artist: ' + meta.artist, maxL), xl, yUnten);
+
+    // rechts: Best Suggestions (nur Situationen), unten Owner + Datum
+    x.textAlign = 'right';
+    if (sit) {
+      x.fillStyle = '#d9b24c'; x.font = FONT(24);
+      x.fillText('Best Suggestions', xr, yT);
+      const top = Array.isArray(meta.top) ? meta.top.slice(0, 3) : [];
+      x.fillStyle = '#f6e7b8';
+      if (!top.length) { x.font = FONT(22); x.fillText('–', xr, yT + 38); }
+      top.forEach(function (s, k) {
+        x.font = FONT(passend((k + 1) + '. ' + s, maxR, 24, 14));
+        x.fillText(kuerzen((k + 1) + '. ' + s, maxR), xr, yT + 38 + k * 34);
+      });
+    }
+    x.fillStyle = '#d9b24c';
+    passend('Owner: ' + meta.owner, maxR, 28, 14);
+    x.fillText(kuerzen('Owner: ' + meta.owner, maxR), xr, yUnten);
+    x.font = FONT(22); x.fillStyle = '#f6e7b8';
+    x.fillText(meta.datum, xr, yUnten + 36);
+    return c;
+  }
+
+  // Die zeichnende Person speichert ihr Bild am Rundenende (Zeichnung pur: Vorschau klein, Original groß).
+  // Der Rahmen mit Besitzer entsteht erst beim Anzeigen bzw. Herunterladen.
+  async function bildSichern(term, top) {
+    const R = G.runden[G.i];
+    if (!G.ich || !R || R.modus !== 'zeichnen' || !Z.log.length) return;
+    if (!Rm.aktiv || !Rm.code || !Sp.spiel || !db() || G.bildGesichert === G.i) return;
+    G.bildGesichert = G.i;
+    const runde = G.i, code = Rm.code, spiel = Sp.spiel, sid = Rm.sid, name = Rm.name;
+    const modus = R.sit ? 'sit' : 'begriffe';
+    const besten = (Array.isArray(top) ? top : []).slice(0, 3).map(function (s) { return String(s).slice(0, 120); });
+    let voll, vor;
+    try {
+      const dpr = zc.width / (zc.clientWidth || 1);
+      const spx = Z.s * dpr;
+      const F = Math.max(1, Math.min(2, spx));
+      const rc = document.createElement('canvas');
+      rc.width = Math.round(BW * F); rc.height = Math.round(Z.bh * F);
+      const rx = rc.getContext('2d');
+      rx.fillStyle = '#fbf6e8'; rx.fillRect(0, 0, rc.width, rc.height);
+      rx.drawImage(zc, Z.ox * dpr, Z.oy * dpr, BW * spx, Z.bh * spx, 0, 0, rc.width, rc.height);
+      voll = rc.toDataURL('image/png');
+      const pc = document.createElement('canvas');
+      pc.width = 520; pc.height = Math.round(520 * rc.height / rc.width);
+      pc.getContext('2d').drawImage(rc, 0, 0, pc.width, pc.height);
+      vor = pc.toDataURL('image/jpeg', 0.82);
+    } catch (e) { leisteNotiz('Bild konnte nicht erzeugt werden.', 6000); return; }
+    for (let v = 0; v < 3; v++) {
+      try {
+        const res = await db().from('quiz_bilder').insert({ code: code, spiel: spiel, runde: runde, sid: sid, name: name, begriff: term, vorschau: vor, img: voll, top: besten, modus: modus });
+        if (!res.error || res.error.code === '23505') return;
+        throw res.error;
+      } catch (e) {
+        if (v === 2) leisteNotiz('Bild speichern fehlgeschlagen: ' + fehlerText(e) + ' (SQL-Skript Abschnitt 8 ausgeführt?)', 9000);
+        else await new Promise(function (ok) { setTimeout(ok, 1500); });
+      }
+    }
+  }
+
+  /* ================= Auktion ================= */
+  // Der Gastgeber führt die Auktion: ein Bild nach dem anderen, Gebote in Punkten, Zuschlag nach Ablauf.
+  const A = {
+    aktiv: false, fertig: false, modus: 'auktion', liste: [], k: -1, hoch: 0, hochSid: '', hochName: '',
+    endAt: 0, laeuft: false, konto: {}, res: [], timer: null, weiter: null, cache: {}, bereitT: null, laden: {}
+  };
+  const aukInfoEl = $('aukInfo'), aukTimerEl = $('aukTimer'), aukImg = $('aukImg'), aukBildInfo = $('aukBildInfo');
+  const aukHochEl = $('aukHoch'), aukKontoEl = $('aukKonto'), aukMeldungEl = $('aukMeldung'), aukSumme = $('aukSumme');
+  const aukSpielerEl = $('aukSpieler'), aukErgBox = $('aukErgebnisBox'), aukErgEl = $('aukErgebnis');
+  const aukDlEl = $('aukDownloads'), aukKeineEl = $('aukKeine'), btnAukBeenden = $('btnAukBeenden');
+  const AUK_SCHRITTE = [['btnAuk1', 1], ['btnAuk5', 5], ['btnAuk10', 10]];
+
+  async function ladeBilderListe() {
+    if (!db() || !Rm.code || !Sp.spiel) return [];
+    try {
+      const r = await db().from('quiz_bilder').select('id,runde,sid,name,begriff').eq('code', Rm.code).eq('spiel', Sp.spiel).order('runde');
+      if (r.error) throw r.error;
+      return r.data || [];
+    } catch (e) {
+      leisteNotiz('Bilder konnten nicht geladen werden: ' + fehlerText(e), 8000);
+      return [];
+    }
+  }
+
+  // Ende-Seite: Gastgeber sieht den Startknopf, sobald Bilder gespeichert sind
+  function auktionVorbereiten() {
+    const hint = $('endeHinweis'), btn = $('btnAukStart');
+    clearTimeout(A.bereitT);
+    btn.hidden = true;
+    hint.textContent = '';
+    if (!G.zahlZ) return;
+    $('btnZufall').hidden = true;
+    if (!istHost()) { hint.textContent = 'Danach werden die gezeichneten Bilder versteigert oder verlost – der Gastgeber entscheidet.'; return; }
+    hint.textContent = 'Bilder werden gespeichert …';
+    const pruefen = async function (n) {
+      if (seite !== 'ende') return;
+      const liste = await ladeBilderListe();
+      if (seite !== 'ende') return;
+      if (liste.length) {
+        btn.hidden = false;
+        btn.textContent = 'Bilder versteigern (' + liste.length + ')';
+        drawRough(btn);
+        $('btnZufall').hidden = false;
+        drawRough($('btnZufall'));
+        hint.textContent = '';
+      }
+      if (liste.length < G.zahlZ && n < 6) A.bereitT = setTimeout(function () { pruefen(n + 1); }, 2500);
+      else if (!liste.length) hint.textContent = 'Es wurden keine Bilder gespeichert.';
+    };
+    pruefen(0);
+  }
+
+  async function auktionStarten() {
+    if (!istHost()) return;
+    const liste = await ladeBilderListe();
+    if (!liste.length) { $('endeHinweis').textContent = 'Keine gespeicherten Bilder gefunden.'; return; }
+    aukZuruecksetzen();
+    A.liste = liste.map(function (l) { return { id: l.id, runde: l.runde, sid: l.sid, name: l.name, begriff: l.begriff }; });
+    Sp.spieler.forEach(function (p) { A.konto[p.sid] = G.punkte[p.sid] || 0; });
+    A.aktiv = true;
+    sendeRaum('astart', { l: A.liste, konto: A.konto });
+    zeigeSeite('auktion');
+    A.aktiv = true;       // zeigeSeite setzt beim Verlassen anderer Seiten nichts zurück, hier zur Sicherheit
+    aukZeigen();
+    auktionNaechstes();
+  }
+
+  // Gastgeber: Bilder zufällig an die Spielenden verteilen (möglichst gleichmäßig)
+  async function bilderVerlosen() {
+    if (!istHost()) return;
+    const liste = await ladeBilderListe();
+    if (!liste.length) { $('endeHinweis').textContent = 'Keine gespeicherten Bilder gefunden.'; return; }
+    aukZuruecksetzen();
+    A.modus = 'zufall';
+    A.liste = liste.map(function (l) { return { id: l.id, runde: l.runde, sid: l.sid, name: l.name, begriff: l.begriff }; });
+    const da = Sp.spieler.filter(function (p) { return !G.weg[p.sid]; });
+    let topf = [];
+    A.res = A.liste.map(function (b) {
+      if (!topf.length) topf = mischen(da.slice());
+      const p = topf.pop();
+      return { id: b.id, s: p.sid, n: p.name, v: 0 };
+    });
+    sendeRaum('zuf', { l: A.liste, res: A.res });
+    zeigeSeite('auktion');
+    A.aktiv = true; A.fertig = true; A.modus = 'zufall';
+    aukZeigen();
+  }
+
+  function gastZufall(m) {
+    if (!Sp.aktiv || m.f !== Sp.hostSid || istHost() || !Array.isArray(m.l) || !Array.isArray(m.res)) return;
+    aukZuruecksetzen();
+    A.modus = 'zufall';
+    A.liste = m.l.slice(0, 60).map(function (l) {
+      return { id: String(l.id), runde: +l.runde || 0, sid: String(l.sid), name: String(l.name || '?').slice(0, 20), begriff: String(l.begriff || '').slice(0, 40) };
+    });
+    A.res = m.res.slice(0, 60).map(function (e) {
+      return e ? { id: String(e.id), s: String(e.s || ''), n: String(e.n || '').slice(0, 20), v: 0 } : null;
+    });
+    zeigeSeite('auktion');
+    A.aktiv = true; A.fertig = true; A.modus = 'zufall';
+    aukZeigen();
+  }
+
+  function gastAuktion(m) {
+    if (!Sp.aktiv || m.f !== Sp.hostSid || istHost() || !Array.isArray(m.l)) return;
+    aukZuruecksetzen();
+    A.liste = m.l.slice(0, 60).map(function (l) {
+      return { id: String(l.id), runde: +l.runde || 0, sid: String(l.sid), name: String(l.name || '?').slice(0, 20), begriff: String(l.begriff || '').slice(0, 40) };
+    });
+    A.konto = (m.konto && typeof m.konto === 'object') ? m.konto : {};
+    A.aktiv = true;
+    zeigeSeite('auktion');
+    A.aktiv = true;
+    aukZeigen();
+  }
+
+  function aukZuruecksetzen() {
+    clearInterval(A.timer); A.timer = null;
+    clearTimeout(A.weiter); A.weiter = null;
+    clearTimeout(A.bereitT); A.bereitT = null;
+    A.modus = 'auktion'; aukErgBox._fertig = false;
+    A.aktiv = false; A.fertig = false; A.liste = []; A.k = -1; A.hoch = 0; A.hochSid = ''; A.hochName = '';
+    A.laeuft = false; A.konto = {}; A.res = []; A.cache = {}; A.laden = {};
+    aukImg.removeAttribute('src'); aukImg.dataset.id = ''; aukImg.hidden = true;
+    aukErgBox.hidden = true;
+    $('aukAktionen').hidden = true;
+    aukMeldungEl.textContent = '';
+    aukSumme.value = '';
+  }
+  function auktionStoppen() { aukZuruecksetzen(); }
+
+  // Gastgeber: nächstes Bild aufrufen
+  function auktionNaechstes() {
+    A.weiter = null;
+    if (!istHost() || !A.aktiv) return;
+    A.k++;
+    if (A.k >= A.liste.length) { auktionEnde(); return; }
+    A.hoch = 0; A.hochSid = ''; A.hochName = ''; A.laeuft = true;
+    A.endAt = performance.now() + AUK_ZEIT;
+    sendeRaum('ab', { k: A.k, v: 0, s: '', n: '', r: AUK_ZEIT });
+    aukNeuesBild();
+  }
+
+  // Gastgeber: Gebot prüfen (eigene und fremde)
+  function gebot(sid, k, v) {
+    if (!istHost() || !A.aktiv || !A.laeuft || k !== A.k) return;
+    v = Math.floor(+v);
+    if (!(v > A.hoch) || v < 1 || v > 1000000) return;
+    if (G.weg[sid] || !Sp.spieler.some(function (p) { return p.sid === sid; })) return;
+    if (v > (A.konto[sid] || 0)) return;
+    A.hoch = v; A.hochSid = sid; A.hochName = nameVon(sid);
+    let rest = A.endAt - performance.now();
+    if (rest < AUK_NACH) { rest = AUK_NACH; A.endAt = performance.now() + rest; }   // Nachspielzeit bei spätem Gebot
+    sendeRaum('ab', { k: A.k, v: v, s: sid, n: A.hochName, r: Math.round(rest) });
+    aukZeigen();
+  }
+
+  // Gäste: Stand der Auktion vom Gastgeber
+  function aukUpdate(m) {
+    if (!A.aktiv || !Sp.aktiv || m.f !== Sp.hostSid || istHost()) return;
+    const k = +m.k;
+    if (!(k >= 0 && k < A.liste.length)) return;
+    const neu = k !== A.k;
+    A.k = k; A.hoch = +m.v || 0; A.hochSid = String(m.s || ''); A.hochName = String(m.n || '').slice(0, 20);
+    A.laeuft = true;
+    A.endAt = performance.now() + (+m.r || 0);
+    if (neu) aukNeuesBild(); else aukZeigen();
+  }
+
+  function aukNeuesBild() {
+    clearInterval(A.timer);
+    A.timer = setInterval(aukTick, 200);
+    aukMeldungEl.textContent = '';
+    aukSumme.value = '';
+    const b = A.liste[A.k];
+    if (b) aukBildLaden(b.id, A.k, 0);
+    aukZeigen();
+    aukTick();
+  }
+
+  function aukTick() {
+    const rest = A.laeuft ? Math.max(0, Math.ceil((A.endAt - performance.now()) / 1000)) : 0;
+    aukTimerEl.textContent = zeitText(rest);
+    aukTimerEl.classList.toggle('knapp', A.laeuft && rest <= 5);
+    if (istHost() && A.laeuft && A.endAt <= performance.now()) zuschlag();
+  }
+
+  // Gastgeber: Zeit ist um
+  function zuschlag() {
+    if (!istHost() || !A.laeuft) return;
+    A.laeuft = false;
+    const b = A.liste[A.k];
+    let e = { id: b.id, s: '', n: '', v: 0 };
+    if (A.hochSid) {
+      e = { id: b.id, s: A.hochSid, n: A.hochName, v: A.hoch };
+      A.konto[A.hochSid] = (A.konto[A.hochSid] || 0) - A.hoch;
+    }
+    A.res[A.k] = e;
+    sendeRaum('az', { k: A.k, e: e, konto: A.konto });
+    aukZeigen();
+    A.weiter = setTimeout(auktionNaechstes, AUK_PAUSE);
+  }
+
+  function aukZuschlagEmpfangen(m) {
+    if (!A.aktiv || !Sp.aktiv || m.f !== Sp.hostSid || istHost()) return;
+    const k = +m.k;
+    if (!(k >= 0 && k < A.liste.length) || !m.e) return;
+    A.laeuft = false;
+    A.res[k] = { id: String(m.e.id), s: String(m.e.s || ''), n: String(m.e.n || '').slice(0, 20), v: +m.e.v || 0 };
+    if (m.konto && typeof m.konto === 'object') A.konto = m.konto;
+    aukZeigen();
+  }
+
+  function auktionEnde() {
+    clearInterval(A.timer); A.timer = null;
+    A.laeuft = false; A.fertig = true;
+    sendeRaum('ae', { res: A.res, konto: A.konto });
+    aukZeigen();
+    aukTick();
+  }
+  function aukEndeEmpfangen(m) {
+    if (!A.aktiv || !Sp.aktiv || m.f !== Sp.hostSid || istHost()) return;
+    clearInterval(A.timer); A.timer = null;
+    A.laeuft = false; A.fertig = true;
+    if (Array.isArray(m.res)) {
+      A.res = m.res.map(function (e) {
+        return e ? { id: String(e.id), s: String(e.s || ''), n: String(e.n || '').slice(0, 20), v: +e.v || 0 } : null;
+      });
+    }
+    if (m.konto && typeof m.konto === 'object') A.konto = m.konto;
+    aukZeigen();
+    aukTick();
+  }
+
+  async function aukBildLaden(id, k, versuch) {
+    if (A.cache[id] || A.laden[id] || !db()) return;
+    A.laden[id] = true;
+    try {
+      const r = await db().from('quiz_bilder').select('vorschau,name,begriff,top,modus,created_at').eq('id', id).single();
+      if (r.error) throw r.error;
+      const im = await bildAlsBild(r.data.vorschau);
+      const cv = rahmenBild(im, { term: r.data.begriff, artist: r.data.name, owner: '—', datum: datumText(r.data.created_at), top: r.data.top || [], sit: r.data.modus === 'sit' }, 600);
+      A.cache[id] = cv.toDataURL('image/jpeg', 0.88);
+    } catch (e) {
+      if (versuch < 3) setTimeout(function () { A.laden[id] = false; aukBildLaden(id, k, versuch + 1); }, 1500);
+    }
+    A.laden[id] = false;
+    if (A.aktiv && A.k === k) aukZeigen();
+  }
+
+  // Eigenes Gebot abgeben
+  function bieten(v) {
+    if (!A.aktiv || !A.laeuft) return;
+    v = Math.floor(+v);
+    if (!(v >= 1)) { aukMeldungEl.textContent = 'Bitte ein Gebot eingeben.'; return; }
+    if (v <= A.hoch) { aukMeldungEl.textContent = 'Das Gebot muss höher sein als ' + A.hoch + '.'; return; }
+    if (v > (A.konto[Rm.sid] || 0)) { aukMeldungEl.textContent = 'Dafür reichen deine Punkte nicht (du hast ' + (A.konto[Rm.sid] || 0) + ').'; return; }
+    aukMeldungEl.textContent = '';
+    if (istHost()) gebot(Rm.sid, A.k, v);
+    else sendeRaum('bid', { k: A.k, v: v });
+    aukSumme.value = '';
+  }
+
+  // Das Bild wird erst jetzt mit Rahmen und dem Namen der besitzenden Person gerendert
+  async function bildHerunterladen(e, btn) {
+    if (!e || e.s !== Rm.sid || !db()) return;
+    btn.disabled = true;
+    try {
+      const r = await db().from('quiz_bilder').select('img,name,begriff,top,modus,created_at').eq('id', e.id).single();
+      if (r.error) throw r.error;
+      const im = await bildAlsBild(r.data.img);
+      const cv = rahmenBild(im, { term: r.data.begriff, artist: r.data.name, owner: e.n || Rm.name, datum: datumText(r.data.created_at), top: r.data.top || [], sit: r.data.modus === 'sit' }, 0);
+      const blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+      if (!blob) throw new Error('Bild konnte nicht erstellt werden');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const sauber = function (t) { return String(t).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'Bild'; };
+      a.href = url;
+      a.download = 'Trading-Card-' + sauber(r.data.begriff) + '-' + sauber(r.data.name) + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 15000);
+    } catch (err) {
+      aukKeineEl.textContent = 'Download fehlgeschlagen: ' + fehlerText(err);
+    }
+    btn.disabled = false;
+  }
+
+  // Anzeige der Auktion (bei jedem Stand neu)
+  function aukZeigen() {
+    if (!A.aktiv) return;
+    const ich = A.konto[Rm.sid] || 0;
+    const b = A.liste[A.k];
+    if (btnAukBeenden.textContent !== 'Wirklich?') btnAukBeenden.textContent = istHost() ? 'Beenden' : 'Verlassen';
+    aukInfoEl.textContent = A.fertig ? (A.modus === 'zufall' ? 'Bilder verteilt' : 'Auktion beendet') : (b ? 'Bild ' + (A.k + 1) + ' von ' + A.liste.length : 'Gleich geht’s los …');
+
+    // Bild
+    const bildBox = $('aukBild');
+    bildBox.hidden = A.fertig || !b;
+    if (b && !A.fertig) {
+      const src = A.cache[b.id];
+      if (src) {
+        if (aukImg.dataset.id !== b.id) { aukImg.src = src; aukImg.dataset.id = b.id; }
+        aukImg.hidden = false;
+      } else { aukImg.hidden = true; }
+      aukBildInfo.textContent = 'Gezeichnet von ' + b.name + ' · Gesucht war: ' + b.begriff + (src ? '' : ' (Bild lädt …)');
+    }
+
+    // Gebotsbereich
+    const gebotBox = $('aukGebot');
+    gebotBox.hidden = A.fertig;
+    if (!A.fertig) {
+      const e = A.res[A.k];
+      if (A.laeuft) aukHochEl.textContent = A.hoch ? 'Höchstgebot: ' + A.hoch + ' P. – ' + A.hochName : 'Noch kein Gebot';
+      else if (e && e.s) aukHochEl.textContent = 'Zuschlag: ' + e.n + ' für ' + e.v + ' P.';
+      else if (e) aukHochEl.textContent = 'Kein Gebot – das Bild bleibt unverkauft';
+      else aukHochEl.textContent = '';
+      aukKontoEl.textContent = 'Deine Punkte: ' + ich + (A.hochSid === Rm.sid && A.laeuft ? ' · du führst' : '');
+      AUK_SCHRITTE.forEach(function (s) {
+        const btn = $(s[0]);
+        btn.disabled = !A.laeuft || A.hoch + s[1] > ich;
+        btn.textContent = '+' + s[1];
+      });
+      $('btnBieten').disabled = !A.laeuft;
+      aukSumme.disabled = !A.laeuft;
+    }
+
+    // Punktestand aller
+    aukSpielerEl.innerHTML = '';
+    aukSpielerEl.hidden = A.modus === 'zufall';
+    Sp.spieler.slice().sort(function (p, q) { return (A.konto[q.sid] || 0) - (A.konto[p.sid] || 0); }).forEach(function (p) {
+      const c = document.createElement('span');
+      c.className = 'chip' + (p.sid === Rm.sid ? ' ich' : '');
+      c.textContent = p.name + ': ' + (A.konto[p.sid] || 0);
+      aukSpielerEl.appendChild(c);
+    });
+
+    // Ende: Ergebnis und Downloads
+    aukErgBox.hidden = !A.fertig;
+    $('aukAktionen').hidden = !A.fertig;
+    btnAukBeenden.hidden = A.fertig;
+    if (A.fertig && !aukErgBox._fertig) {
+      aukErgBox._fertig = true;
+      aukErgEl.innerHTML = '';
+      leeren(aukDlEl);
+      aukKeineEl.textContent = '';
+      let eigene = 0;
+      A.liste.forEach(function (bild, i) {
+        const e = A.res[i];
+        const li = document.createElement('li');
+        li.className = e && e.s ? 'ok' : 'nein';
+        li.textContent = (i + 1) + '. ' + bild.begriff + ' (von ' + bild.name + ') · ' + (e && e.s ? (A.modus === 'zufall' ? e.n + ' (zugelost)' : e.n + ' für ' + e.v + ' P.') : 'unverkauft');
+        aukErgEl.appendChild(li);
+        if (e && e.s === Rm.sid) {
+          eigene++;
+          const knopf = document.createElement('button');
+          knopf.type = 'button';
+          knopf.className = 'feld';
+          knopf.textContent = 'Herunterladen: ' + bild.begriff + ' (von ' + bild.name + ')';
+          aukDlEl.appendChild(knopf);
+          registerRough(knopf, { seed: newSeed(), fill: '#e3cfa6', sw: 2 });
+          knopf.addEventListener('click', function () { bildHerunterladen(e, knopf); });
+        }
+      });
+      if (!eigene) aukKeineEl.textContent = A.modus === 'zufall' ? 'Dir wurde kein Bild zugelost.' : 'Du hast kein Bild ersteigert.';
+    }
+    if (!A.fertig) aukErgBox._fertig = false;
+  }
+
+  function aukVerdrahten() {
+    AUK_SCHRITTE.forEach(function (s) {
+      $(s[0]).addEventListener('click', function () { bieten(A.hoch + s[1]); });
+    });
+    $('btnBieten').addEventListener('click', function () { bieten(aukSumme.value); });
+    aukSumme.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); bieten(aukSumme.value); } });
+    $('btnAukStart').addEventListener('click', auktionStarten);
+    $('btnZufall').addEventListener('click', bilderVerlosen);
+    $('btnAukLobby').addEventListener('click', function () { Sp.aktiv = false; zeigeSeite('lobby'); });
+    let bereit = false, tm = null;
+    btnAukBeenden.addEventListener('click', function () {
+      if (!bereit) {
+        bereit = true;
+        btnAukBeenden.textContent = 'Wirklich?';
+        drawRough(btnAukBeenden);
+        tm = setTimeout(function () { bereit = false; btnAukBeenden.textContent = istHost() ? 'Beenden' : 'Verlassen'; drawRough(btnAukBeenden); }, 3000);
+        return;
+      }
+      clearTimeout(tm); bereit = false;
+      btnAukBeenden.textContent = istHost() ? 'Beenden' : 'Verlassen';
+      if (istHost()) { sendeRaum('abbruch'); beenden(false, 'Du hast die Auktion beendet.'); }
+      else { sendeRaum('weg'); beenden(false, 'Du hast die Auktion verlassen.'); }
+    });
+  }
+
+  /* ================= Rangliste während des Spiels ================= */
+  function rangZeigen() {
+    const el = $('rangleiste');
+    if (!el) return;
+    const liste = Sp.spieler.map(function (p) { return { n: p.name, p: G.punkte[p.sid] || 0, sid: p.sid }; });
+    liste.sort(function (a, b) { return b.p - a.p; });
+    el.innerHTML = '';
+    liste.forEach(function (r, k) {
+      const c = document.createElement('span');
+      c.className = 'chip' + (r.sid === Rm.sid ? ' ich' : '');
+      c.textContent = (k + 1) + '. ' + r.n + ' ' + r.p;
+      el.appendChild(c);
+    });
+  }
+
+  /* ================= Situationen: Ähnlichkeit der Beschreibung ================= */
+  const STOPWOERTER = new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines', 'und', 'oder', 'mit', 'von', 'zu', 'zum', 'zur', 'im', 'in', 'am', 'an', 'auf', 'aus', 'bei', 'nach', 'vor', 'fur', 'ist', 'sind', 'war', 'hat', 'haben', 'wird', 'wurde', 'es', 'er', 'sie', 'sich', 'als', 'auch', 'so', 'um', 'uber', 'unter', 'durch', 'the', 'and']);
+  function stammMenge(t) {
+    const s = new Set();
+    String(t || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .split(/[^\p{L}\p{N}]+/u).forEach(function (w) {
+        if (w.length >= 2 && !STOPWOERTER.has(w)) s.add(w.slice(0, 4));
+      });
+    return s;
+  }
+  // true, wenn die Beschreibung ungefähr (SIT_SCHWELLE) der gesuchten entspricht
+  function aehnlich(a, b) {
+    if (norm(a) === norm(b)) return true;
+    const A = stammMenge(a), B = stammMenge(b);
+    if (!A.size || !B.size) return false;
+    let g = 0;
+    A.forEach(function (w) { if (B.has(w)) g++; });
+    return 2 * g / (A.size + B.size) >= SIT_SCHWELLE;
+  }
+
+  /* ================= Spielmodus wählen (Lobby) ================= */
+  const ZEITEN_SIT = [30, 45, 60, 90, 120];
+  let spielmodus = 'begriffe';
+  let sitEinst = { runden: 3, zeit: 60 };
+  try {
+    if (localStorage.getItem('quiz-spielmodus-v1') === 'sit') spielmodus = 'sit';
+    const se = JSON.parse(localStorage.getItem('quiz-sit-v1') || 'null');
+    if (se && typeof se === 'object') {
+      sitEinst = { runden: klemme(Math.round(+se.runden) || 3, 1, MAX_RUNDEN), zeit: ZEITEN_SIT.indexOf(+se.zeit) >= 0 ? +se.zeit : 60 };
+    }
+  } catch (e) { /* Standard */ }
+  function speichereSpielmodus() {
+    try {
+      localStorage.setItem('quiz-spielmodus-v1', spielmodus);
+      localStorage.setItem('quiz-sit-v1', JSON.stringify(sitEinst));
+    } catch (e) { /* egal */ }
+  }
+  const spielmodiEl = $('spielmodi'), sitEinstEl = $('sitEinst');
+  const spielmodusKnoepfe = {}, sitUi = {};
+
+  function sitSchritt(feld, richtung) {
+    if (feld === 'runden') sitEinst.runden = klemme(sitEinst.runden + richtung, 1, MAX_RUNDEN);
+    else sitEinst.zeit = ZEITEN_SIT[klemme(ZEITEN_SIT.indexOf(sitEinst.zeit) + richtung, 0, ZEITEN_SIT.length - 1)];
+    speichereSpielmodus();
+    zeigeSpielmodus();
+  }
+
+  function baueSpielmodus() {
+    [['begriffe', 'Begriffe'], ['sit', 'Situationen']].forEach(function (m) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'feld';
+      b.textContent = m[1];
+      spielmodiEl.appendChild(b);
+      registerRough(b, { seed: newSeed(), fill: NORMAL, sw: 2.1 });
+      b.addEventListener('click', function () {
+        spielmodus = m[0];
+        modiHinweis.textContent = '';
+        speichereSpielmodus();
+        zeigeSpielmodus();
+      });
+      spielmodusKnoepfe[m[0]] = b;
+    });
+    const info = document.createElement('p');
+    info.className = 'raumtext';
+    info.textContent = 'Alle geben vorab Situationen, Sätze oder Beschreibungen ein. Eine Person zeichnet sie, alle anderen haben je 5 Versuche (60 Punkte für „richtig“). Danach stimmen alle 15 Sekunden anonym über die Vorschläge ab.';
+    sitEinstEl.appendChild(info);
+    const reihe = document.createElement('div');
+    reihe.className = 'sitRegler';
+    sitEinstEl.appendChild(reihe);
+    [['runden', 'Runden'], ['zeit', 'Zeit']].forEach(function (r) {
+      const box = document.createElement('div');
+      box.className = 'regler';
+      const l = document.createElement('div'); l.className = 'rlbl'; l.textContent = r[1];
+      const w = document.createElement('div'); w.className = 'wert';
+      const pm = document.createElement('div'); pm.className = 'pm';
+      const minus = reglerKnopf('−', r[1] + ' verringern');
+      const plus = reglerKnopf('+', r[1] + ' erhöhen');
+      pm.append(minus, plus);
+      box.append(l, w, pm);
+      reihe.appendChild(box);
+      registerRough(box, { seed: newSeed(), fill: '#f6eedb', sw: 1.8 });
+      registerRough(minus, { seed: newSeed(), fill: NORMAL, sw: 1.8 });
+      registerRough(plus, { seed: newSeed(), fill: NORMAL, sw: 1.8 });
+      minus.addEventListener('click', function () { sitSchritt(r[0], -1); });
+      plus.addEventListener('click', function () { sitSchritt(r[0], 1); });
+      sitUi[r[0]] = { wert: w, minus: minus, plus: plus };
+    });
+    zeigeSpielmodus();
+  }
+
+  function zeigeSpielmodus() {
+    const sit = spielmodus === 'sit';
+    Object.keys(spielmodusKnoepfe).forEach(function (k) {
+      const b = spielmodusKnoepfe[k];
+      b.setAttribute('aria-pressed', String(k === spielmodus));
+      b._rough.fill = k === spielmodus ? AKTIV : NORMAL;
+      drawRough(b);
+    });
+    modiEl.hidden = sit;
+    quellenEl.hidden = sit;
+    btnBegriffe.hidden = sit;
+    sitEinstEl.hidden = !sit;
+    if (sitUi.runden) {
+      sitUi.runden.wert.textContent = sitEinst.runden;
+      sitUi.zeit.wert.textContent = sitEinst.zeit + ' s';
+      sitUi.runden.minus.disabled = sitEinst.runden <= 1;
+      sitUi.runden.plus.disabled = sitEinst.runden >= MAX_RUNDEN;
+      sitUi.zeit.minus.disabled = sitEinst.zeit <= ZEITEN_SIT[0];
+      sitUi.zeit.plus.disabled = sitEinst.zeit >= ZEITEN_SIT[ZEITEN_SIT.length - 1];
+    }
+  }
+
+  /* ================= Situationen sammeln (alle Spielenden) ================= */
+  const Sit = { meine: [], alle: {}, ok: {}, runden: 3, zeit: 60, stat: { n: {}, ok: {} } };
+  const sitFeld = $('sitFeld'), sitListeEl = $('sitListe'), sitStatusEl = $('sitStatus'), sitMeldungEl = $('sitMeldung');
+  const btnSitLos = $('btnSitLos'), btnSitFertig = $('btnSitFertig'), btnSitAdd = $('btnSitAdd');
+
+  function sitSauber(l) {
+    const out = [];
+    (Array.isArray(l) ? l : []).forEach(function (t) {
+      t = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (t && out.length < SIT_MAX_PRO && !out.some(function (o) { return o.toLowerCase() === t.toLowerCase(); })) out.push(t);
+    });
+    return out;
+  }
+
+  // Gastgeber startet die Sammelphase
+  function sitStarten(spieler) {
+    rundeStoppen();
+    Sp.aktiv = true; Sp.hostSid = Rm.sid; Sp.spieler = spieler; Sp.spiel = uid();
+    G.weg = {}; G.bildGesichert = -1; G.zahlZ = 0;
+    Sit.meine = []; Sit.alle = {}; Sit.ok = {};
+    Sit.runden = sitEinst.runden; Sit.zeit = sitEinst.zeit;
+    sendeRaum('sitstart', { ps: spieler, runden: Sit.runden, zeit: Sit.zeit, sp: Sp.spiel });
+    sitStatusSenden();
+    zeigeSeite('sit');
+    sitZeigen();
+  }
+
+  function gastSit(m) {
+    if (!Array.isArray(m.ps) || istHost()) return;
+    if (!m.ps.some(function (p) { return p && p.sid === Rm.sid; })) return;
+    rundeStoppen();
+    Sp.aktiv = true; Sp.hostSid = m.f; Sp.spiel = String(m.sp || '').slice(0, 30);
+    Sp.spieler = m.ps.slice(0, MAX_SPIELER).map(function (p) { return { sid: String(p.sid), name: String(p.name || '?').slice(0, 20) }; });
+    G.weg = {}; G.bildGesichert = -1; G.zahlZ = 0;
+    Sit.meine = []; Sit.alle = {}; Sit.ok = {};
+    Sit.runden = klemme(+m.runden || 3, 1, MAX_RUNDEN); Sit.zeit = +m.zeit || 60;
+    Sit.stat = { n: {}, ok: {} };
+    zeigeSeite('sit');
+    sitZeigen();
+  }
+
+  function sitStatusSenden() {
+    if (!istHost()) return;
+    const n = {}, ok = {};
+    Sp.spieler.forEach(function (p) {
+      n[p.sid] = (Sit.alle[p.sid] || []).length;
+      ok[p.sid] = !!Sit.ok[p.sid];
+    });
+    Sit.stat = { n: n, ok: ok };
+    sendeRaum('sits', { n: n, ok: ok });
+    sitZeigen();
+  }
+
+  function sitStatusEmpfangen(m) {
+    if (!Sp.aktiv || m.f !== Sp.hostSid || istHost()) return;
+    Sit.stat = { n: (m.n && typeof m.n === 'object') ? m.n : {}, ok: (m.ok && typeof m.ok === 'object') ? m.ok : {} };
+    sitZeigen();
+  }
+
+  function sitHostEmpfang(m) {
+    if (!istHost() || !Sp.aktiv || seite !== 'sit') return;
+    if (!Sp.spieler.some(function (p) { return p.sid === m.f; })) return;
+    if (m.t === 'sitn') Sit.alle[m.f] = sitSauber(m.l);
+    else Sit.ok[m.f] = !!m.d;
+    sitStatusSenden();
+  }
+
+  function sitMeineSenden() {
+    if (istHost()) { Sit.alle[Rm.sid] = Sit.meine.slice(); sitStatusSenden(); }
+    else sendeRaum('sitn', { l: Sit.meine });
+    sitZeigen();
+  }
+
+  function sitHinzu() {
+    const t = sitFeld.value.replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (!t) { sitFeld.focus(); return; }
+    if (Sit.meine.length >= SIT_MAX_PRO) { sitMeldungEl.textContent = 'Du kannst höchstens ' + SIT_MAX_PRO + ' Situationen eingeben.'; return; }
+    if (Sit.meine.some(function (o) { return o.toLowerCase() === t.toLowerCase(); })) { sitMeldungEl.textContent = 'Das hast du schon eingegeben.'; return; }
+    sitMeldungEl.textContent = '';
+    Sit.meine.push(t);
+    sitFeld.value = '';
+    sitMeineSenden();
+    sitFeld.focus();
+  }
+
+  function sitFertigUmschalten() {
+    const jetzt = !(Sit.stat.ok && Sit.stat.ok[Rm.sid]);
+    if (istHost()) { Sit.ok[Rm.sid] = jetzt; sitStatusSenden(); }
+    else sendeRaum('sitok', { d: jetzt });
+  }
+
+  function sitZeigen() {
+    if (seite !== 'sit') return;
+    // eigene Liste
+    sitListeEl.innerHTML = '';
+    Sit.meine.forEach(function (t, k) {
+      const row = document.createElement('div');
+      row.className = 'sitZeile';
+      const s = document.createElement('span');
+      s.textContent = (k + 1) + '. ' + t;
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Entfernen');
+      b.addEventListener('click', function () { Sit.meine.splice(k, 1); sitMeineSenden(); });
+      row.append(s, b);
+      sitListeEl.appendChild(row);
+    });
+    btnSitAdd.disabled = Sit.meine.length >= SIT_MAX_PRO;
+    // Status aller
+    sitStatusEl.innerHTML = '';
+    let summe = 0;
+    Sp.spieler.forEach(function (p) {
+      if (G.weg[p.sid]) return;
+      const n = (Sit.stat.n && Sit.stat.n[p.sid]) || 0;
+      summe += n;
+      const c = document.createElement('span');
+      c.className = 'chip' + (p.sid === Rm.sid ? ' ich' : '');
+      c.textContent = p.name + ' · ' + n + (Sit.stat.ok && Sit.stat.ok[p.sid] ? ' ✓' : '');
+      sitStatusEl.appendChild(c);
+    });
+    const fertig = !!(Sit.stat.ok && Sit.stat.ok[Rm.sid]);
+    btnSitFertig.textContent = fertig ? 'Doch noch ändern' : 'Fertig';
+    drawRough(btnSitFertig);
+    $('sitText').textContent = 'Gib Situationen, Sätze oder Beschreibungen ein, die gezeichnet und erraten werden sollen (z. B. „Ein Pinguin fährt Skateboard“). Höchstens ' + SIT_MAX_PRO + ' pro Person. Gespielt werden ' + Sit.runden + ' Runden à ' + Sit.zeit + ' s. Wer zeichnet, kennt nur die Situation, nicht, von wem sie ist.';
+    btnSitLos.hidden = !istHost();
+    if (istHost()) {
+      btnSitLos.textContent = 'Spiel starten (' + summe + ' / ' + Sit.runden + ' Situationen)';
+      btnSitLos.disabled = summe < Sit.runden;
+      drawRough(btnSitLos);
+    } else {
+      $('sitWarte').textContent = 'Der Gastgeber startet das Spiel, sobald genug Situationen da sind (' + summe + ' von mindestens ' + Sit.runden + ').';
+    }
+  }
+
+  // Gastgeber: Spiel aus den gesammelten Situationen starten
+  function sitLos() {
+    if (!istHost() || seite !== 'sit') return;
+    const spieler = Sp.spieler.filter(function (p) { return !G.weg[p.sid]; });
+    if (spieler.length < 2) { sitMeldungEl.textContent = 'Zu wenige Spieler.'; return; }
+    let pool = [];
+    const gesehen = new Set();
+    spieler.forEach(function (p) {
+      (Sit.alle[p.sid] || []).forEach(function (t) {
+        const k = t.toLowerCase();
+        if (!gesehen.has(k)) { gesehen.add(k); pool.push({ sid: p.sid, t: t }); }
+      });
+    });
+    const n = Sit.runden;
+    if (pool.length < n) { sitMeldungEl.textContent = 'Es fehlen noch ' + (n - pool.length) + ' Situationen.'; return; }
+    mischen(pool);
+    // Wer zeichnet, bekommt möglichst keine eigene Situation
+    const benutzt = new Array(pool.length).fill(false), terms = [];
+    for (let i = 0; i < n; i++) {
+      const zeichner = spieler[i % spieler.length];
+      let idx = pool.findIndex(function (p, k) { return !benutzt[k] && p.sid !== zeichner.sid; });
+      if (idx < 0) idx = pool.findIndex(function (p, k) { return !benutzt[k]; });
+      benutzt[idx] = true;
+      terms.push(pool[idx].t);
+    }
+    const runden = [];
+    for (let r = 1; r <= n; r++) runden.push({ modus: 'zeichnen', name: 'Situationen', nr: r, von: n, zeit: Sit.zeit, versuche: SIT_VERSUCHE, sit: true });
+    Sp.spieler = spieler;
+    G.runden = runden; G.terms = terms;
+    G.i = 0; G.ergebnis = []; G.weg = {}; G.termFuer = {};
+    G.punkte = {};
+    spieler.forEach(function (p) { G.punkte[p.sid] = 0; });
+    sitMeldungEl.textContent = '';
+    sendeRaum('start', { ps: spieler, plan: runden, sp: Sp.spiel });
+    zeigeSeite('runde');
+    hostRunde();
+  }
+
+  function sitAbbrechen() {
+    if (istHost()) { sendeRaum('abbruch'); beenden(false, 'Du hast das Spiel beendet.'); }
+    else { sendeRaum('weg'); beenden(false, 'Du hast das Spiel verlassen.'); }
+  }
+
+  function sitVerdrahten() {
+    btnSitAdd.addEventListener('click', sitHinzu);
+    sitFeld.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sitHinzu(); } });
+    btnSitFertig.addEventListener('click', sitFertigUmschalten);
+    btnSitLos.addEventListener('click', sitLos);
+    $('btnSitZurueck').addEventListener('click', sitAbbrechen);
+  }
+
+  /* ================= Situationen: Abstimmung ================= */
+  const voteLayer = $('voteLayer'), voteTimerEl = $('voteTimer'), voteRichtigEl = $('voteRichtig');
+  const voteInfoEl = $('voteInfo'), voteListeEl = $('voteListe'), voteTitelEl = $('voteTitel');
+
+  // Gastgeber: Vorschläge einsammeln und Abstimmung starten
+  function voteStart() {
+    const mp = new Map();
+    G.vorschl.forEach(function (v) {
+      const k = norm(v.x);
+      if (!k) return;
+      let e = mp.get(k);
+      if (!e) { e = { id: 0, x: v.x, a: [] }; mp.set(k, e); }
+      if (e.a.indexOf(v.sid) < 0) e.a.push(v.sid);
+    });
+    const liste = mischen(Array.from(mp.values()));
+    liste.forEach(function (e, k) { e.id = k; });
+    G.voteH = { liste: liste, stimmen: {}, laeuft: true };
+    if (!liste.length) { voteEnde(); return; }
+    const kurz = liste.map(function (e) { return { id: e.id, x: e.x }; });
+    sendeRaum('vor', { i: G.i, l: kurz, r: VOTE_ZEIT });
+    zeigeVote(kurz, VOTE_ZEIT);
+    G.voteT = setTimeout(voteEnde, VOTE_ZEIT + 600);     // etwas Puffer für späte Stimmen
+  }
+
+  function hostStimme(sid, i, id) {
+    const H = G.voteH;
+    if (!istHost() || !H || !H.laeuft || i !== G.i) return;
+    const e = H.liste[id];
+    if (!e) return;
+    if (G.weg[sid] || !Sp.spieler.some(function (p) { return p.sid === sid; }) || e.a.indexOf(sid) >= 0) return;
+    const arr = H.stimmen[sid] || (H.stimmen[sid] = []);
+    const k = arr.indexOf(id);
+    if (k >= 0) arr.splice(k, 1);
+    else if (arr.length < VOTE_STIMMEN) arr.push(id);
+  }
+
+  function voteEnde() {
+    const H = G.voteH;
+    if (!istHost() || !H || !H.laeuft) return;
+    H.laeuft = false;
+    clearTimeout(G.voteT); G.voteT = null;
+    const zaehl = H.liste.map(function () { return 0; });
+    Object.keys(H.stimmen).forEach(function (sid) { H.stimmen[sid].forEach(function (id) { zaehl[id]++; }); });
+    H.liste.forEach(function (e, k) {
+      const pt = zaehl[k] * P_VOTE;
+      if (!pt) return;
+      e.a.forEach(function (sid) {
+        if (G.weg[sid]) return;
+        G.punkte[sid] = (G.punkte[sid] || 0) + pt;
+        G.rundePunkte[sid] = (G.rundePunkte[sid] || 0) + pt;
+      });
+    });
+    const res = H.liste.map(function (e, k) { return { x: e.x, v: zaehl[k] }; }).sort(function (a, b) { return b.v - a.v; });
+    const top = res.filter(function (r) { return r.v > 0; }).slice(0, 3).map(function (r) { return r.x; });
+    const m = { i: G.i, res: res.slice(0, 10), top: top, p: G.punkte, pr: G.rundePunkte };
+    sendeRaum('vErg', m);
+    zeigeVoteErgebnis(m);
+    G.weiter = setTimeout(naechste, VOTE_ERG);
+  }
+
+  // alle: Abstimmungsansicht
+  function zeigeVote(liste, ms) {
+    G.vote = {
+      liste: liste.map(function (l) { return { id: +l.id, x: String(l.x).slice(0, 120), own: G.meineN.has(norm(l.x)) }; }),
+      meine: new Set(), endAt: performance.now() + (+ms || VOTE_ZEIT), laeuft: true
+    };
+    voteTitelEl.textContent = 'Abstimmung';
+    voteRichtigEl.textContent = 'Richtig war: ' + (G.endeTerm || '');
+    voteLayer.hidden = false;
+    voteRender();
+    clearInterval(G.voteC);
+    G.voteC = setInterval(voteTick, 200);
+    voteTick();
+  }
+  function voteTick() {
+    const V = G.vote;
+    if (!V) return;
+    const rest = Math.max(0, Math.ceil((V.endAt - performance.now()) / 1000));
+    voteTimerEl.textContent = zeitText(rest);
+    if (rest <= 0 && V.laeuft) { V.laeuft = false; voteRender(); clearInterval(G.voteC); G.voteC = null; }
+  }
+  function voteRender() {
+    const V = G.vote;
+    if (!V) return;
+    voteInfoEl.textContent = V.laeuft
+      ? 'Du hast noch ' + (VOTE_STIMMEN - V.meine.size) + ' von ' + VOTE_STIMMEN + ' Stimmen. Eigene Vorschläge sind gesperrt, alle Vorschläge sind anonym.'
+      : 'Abstimmung beendet – Ergebnis gleich …';
+    const st = voteListeEl.scrollTop;
+    voteListeEl.innerHTML = '';
+    V.liste.forEach(function (e) {
+      const an = V.meine.has(e.id);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vote-item' + (an ? ' an' : '');
+      b.textContent = (an ? '✓ ' : '') + e.x;
+      b.disabled = e.own || !V.laeuft || (!an && V.meine.size >= VOTE_STIMMEN);
+      b.addEventListener('click', function () { stimme(e.id); });
+      voteListeEl.appendChild(b);
+    });
+    voteListeEl.scrollTop = st;
+  }
+  function stimme(id) {
+    const V = G.vote;
+    if (!V || !V.laeuft) return;
+    const e = V.liste.find(function (l) { return l.id === id; });
+    if (!e || e.own) return;
+    if (V.meine.has(id)) V.meine.delete(id);
+    else if (V.meine.size < VOTE_STIMMEN) V.meine.add(id);
+    else return;
+    if (istHost()) hostStimme(Rm.sid, G.i, id);
+    else sendeRaum('vstimme', { i: G.i, id: id });
+    voteRender();
+  }
+
+  // alle: Ergebnis der Abstimmung
+  function zeigeVoteErgebnis(m) {
+    clearInterval(G.voteC); G.voteC = null;
+    G.vote = null;
+    if (!istHost() && m.p && typeof m.p === 'object') G.punkte = m.p;
+    rangZeigen();
+    voteLayer.hidden = false;
+    voteTitelEl.textContent = 'Ergebnis der Abstimmung';
+    voteTimerEl.textContent = '';
+    voteRichtigEl.textContent = 'Richtig war: ' + (G.endeTerm || '');
+    const mein = m.pr && m.pr[Rm.sid];
+    voteInfoEl.textContent = mein ? 'Du bekommst in dieser Runde insgesamt ' + mein + ' Punkte.' : '';
+    voteListeEl.innerHTML = '';
+    const res = Array.isArray(m.res) ? m.res : [];
+    if (!res.length) {
+      const d = document.createElement('div');
+      d.className = 'vote-leer';
+      d.textContent = 'Es gab keine Vorschläge.';
+      voteListeEl.appendChild(d);
+    }
+    res.forEach(function (r) {
+      const d = document.createElement('div');
+      d.className = 'vote-item erg';
+      d.textContent = (+r.v || 0) + (r.v === 1 ? ' Stimme · ' : ' Stimmen · ') + String(r.x).slice(0, 120);
+      voteListeEl.appendChild(d);
+    });
+    if (G.ich) bildSichern(G.endeTerm || '', Array.isArray(m.top) ? m.top : []);
+  }
+
   /* ================= Verdrahtung ================= */
   function initSpiel() {
     // handgezeichnete Ränder
@@ -2532,7 +3779,11 @@
      ['btnZoom', NORMAL, 1.9], ['btnAlles', '#e2b9a2', 1.9],
      ['btnBeenden', NORMAL, 2], ['begriffBox', '#f6eedb', 2.2], ['zeichenRahmen', '#f6eedb', 2.2], ['werkzeuge', '#f6eedb', 2],
      ['ratenWrap', '#fffaf0'], ['btnRaten', '#e3cfa6', 2.1],
-     ['endeBox', '#f6eedb', 2.2], ['btnNochmal', '#e3cfa6', 2.1]
+     ['endeBox', '#f6eedb', 2.2], ['btnNochmal', '#e3cfa6', 2.1], ['btnAukStart', '#e3cfa6', 2.1], ['btnZufall', '#e3cfa6', 2.1],
+     ['aukBild', '#f6eedb', 2.2], ['aukGebot', '#f6eedb', 2.2], ['aukErgebnisBox', '#f6eedb', 2.2], ['aukWrap', '#fffaf0'],
+     ['btnAukBeenden', NORMAL, 2], ['btnSitZurueck', NORMAL, 2], ['sitBox', '#f6eedb', 2.2], ['sitWrap', '#fffaf0'],
+     ['btnSitAdd', '#e3cfa6', 2.1], ['btnSitFertig', '#e3cfa6', 2.1], ['btnSitLos', '#e3cfa6', 2.1], ['btnAuk1', '#e3cfa6', 2.1], ['btnAuk5', '#e3cfa6', 2.1], ['btnAuk10', '#e3cfa6', 2.1],
+     ['btnBieten', '#e3cfa6', 2.1], ['btnAukLobby', '#e3cfa6', 2.1]
     ].forEach(function (r) { registerRough($(r[0]), { seed: newSeed(), fill: r[1], sw: r[2] }); });
 
     baueModi();
@@ -2571,6 +3822,9 @@
       if (e.key === 'Enter') { e.preventDefault(); rateAbsenden(); }
     });
     $('btnNochmal').addEventListener('click', function () { Sp.aktiv = false; zeigeSeite('lobby'); });
+    aukVerdrahten();
+    sitVerdrahten();
+    baueSpielmodus();
 
     // Anmeldung und Räume
     $('btnLogin').addEventListener('click', anmelden);
