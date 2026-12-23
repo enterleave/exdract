@@ -3166,8 +3166,9 @@
     const g = $('aukGalerie');
     g.hidden = !A.vor;
     if (!A.vor) return;
-    if (g.dataset.n !== String(A.liste.length) || A.liste.some(function (b) { return !!A.cache[b.id] !== (g.querySelector('[data-id="' + b.id + '"]') && g.querySelector('[data-id="' + b.id + '"]').tagName === 'IMG'); })) {
-      g.dataset.n = String(A.liste.length);
+    const geladen = A.liste.filter(function (b) { return !!A.cache[b.id]; }).length;
+    if (g.dataset.n !== A.liste.length + ':' + geladen) {
+      g.dataset.n = A.liste.length + ':' + geladen;
       g.innerHTML = '';
       A.liste.forEach(function (b) {
         let e;
@@ -3324,7 +3325,7 @@
       if (versuch < 3) setTimeout(function () { A.laden[id] = false; aukBildLaden(id, k, versuch + 1); }, 1500);
     }
     A.laden[id] = false;
-    if (A.aktiv && A.k === k) aukZeigen();
+    if (A.aktiv && (A.k === k || A.vor)) aukZeigen();
   }
 
   // Eigenes Gebot abgeben
