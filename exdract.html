@@ -359,7 +359,7 @@
   .aukBild img { max-height: 58vh; }
   /* Spielmodus, Situationen, Rangliste, Abstimmung */
   .spielmodi { display: flex; gap: 10px; flex: 0 0 auto; }
-  .spielmodi .feld { flex: 1; }
+  .spielmodi .feld { flex: 1; white-space: pre-line; line-height: 1.2; }
   .sitEinst { display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto; }
   .sitRegler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sitListe { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; }
@@ -638,11 +638,11 @@
   <section class="seite" id="seiteSit" hidden>
     <div class="kopfzeile schmal">
       <button class="feld klein" id="btnSitZurueck" type="button">← Abbrechen</button>
-      <h2>Situationen</h2>
+      <h2>The World of Gruppe 1</h2>
     </div>
     <div class="box schmal rough-host" id="sitBox">
       <p class="raumtext" id="sitText"></p>
-      <div class="eingabe rough-host" id="sitWrap" style="margin-top:12px"><input id="sitFeld" type="text" maxlength="120" placeholder="z. B. Ein Pinguin fährt Skateboard" autocomplete="off"></div>
+      <div class="eingabe rough-host" id="sitWrap" style="margin-top:12px"><input id="sitFeld" type="text" maxlength="120" placeholder="z. B. Gunnis Upload ist schon wieder bei 56kbit/s" autocomplete="off"></div>
       <button class="feld" id="btnSitAdd" type="button" style="margin-top:10px">Hinzufügen</button>
       <div class="sitListe" id="sitListe"></div>
       <p class="meldung" id="sitMeldung" aria-live="polite"></p>
@@ -2795,7 +2795,30 @@
   // outW = Breite der Ausgabe in Pixeln (leer = volle Auflösung)
   function rahmenBild(q, meta, outW) {
     const sit = !!meta.sit;
-    const CB = 18, SIDE = 66, TOPH = 104, BH = sit ? 270 : 190;
+    const CB = 18, SIDE = 66, TOPH = 104;
+    // Beste Vorschläge als Name: "Vorschlag" (Strings aus älteren Bildern gehen auch); lange Vorschläge laufen in höchstens 2 Zeilen
+    const VMAX = (BW + 2 * SIDE - 2 * (CB + 78)) * 0.5;
+    const vorschl = [];
+    if (sit) {
+      const mx = document.createElement('canvas').getContext('2d');
+      mx.font = 'italic 700 22px Georgia, "Times New Roman", serif';
+      (Array.isArray(meta.top) ? meta.top.slice(0, 3) : []).forEach(function (t) {
+        const xx = (t && typeof t === 'object') ? String(t.x || '') : String(t);
+        const nn = (t && typeof t === 'object') ? String(t.n || '') : '';
+        const text = nn ? nn + ': "' + xx + '"' : '"' + xx + '"';
+        const zl = [];
+        let z = '';
+        text.split(' ').forEach(function (wd) {
+          const probe = z ? z + ' ' + wd : wd;
+          if (z && mx.measureText(probe).width > VMAX) { zl.push(z); z = wd; } else z = probe;
+        });
+        if (z) zl.push(z);
+        if (zl.length > 2) { zl.length = 2; zl[1] = zl[1].replace(/\s*\S*$/, '') + '…'; }
+        vorschl.push(zl);
+      });
+    }
+    const vorHoehe = vorschl.reduce(function (a, zl) { return a + zl.length * 26 + 8; }, 0);
+    const BH = sit ? Math.max(270, 20 + 40 + vorHoehe + 14 + 92) : 190;
     const qw = q.naturalWidth || q.width, qh = q.naturalHeight || q.height;
     const bh = Math.round(BW * qh / qw);
     const W = BW + 2 * SIDE, H = TOPH + bh + BH;
@@ -2903,7 +2926,7 @@
       if (z) zeilen.push(z);
       return zeilen;
     };
-    const xl = CB + 78, xr = W - CB - 78, maxL = W * 0.42, maxR = W * 0.40;
+    const xl = CB + 78, xr = W - CB - 78, maxL = W * 0.40, maxR = W * 0.46;
     const yT = yB1 + 20;
     const yUnten = H - CB - 74;                     // Zeile für Artist / Owner
 
@@ -2931,12 +2954,13 @@
     if (sit) {
       x.fillStyle = '#d9b24c'; x.font = FONT(24);
       x.fillText('Was andere darüber denken:', xr, yT);
-      const top = Array.isArray(meta.top) ? meta.top.slice(0, 3) : [];
       x.fillStyle = '#f6e7b8';
-      if (!top.length) { x.font = FONT(22); x.fillText('–', xr, yT + 38); }
-      top.forEach(function (s, k) {
-        x.font = FONT(passend((k + 1) + '. ' + s, maxR, 24, 14));
-        x.fillText(kuerzen((k + 1) + '. ' + s, maxR), xr, yT + 38 + k * 34);
+      x.font = FONT(22);
+      if (!vorschl.length) x.fillText('–', xr, yT + 38);
+      let vy = yT + 38;
+      vorschl.forEach(function (zl) {
+        zl.forEach(function (z) { x.fillText(z, xr, vy); vy += 26; });
+        vy += 8;
       });
     }
     x.fillStyle = '#d9b24c';
@@ -2956,7 +2980,9 @@
     G.bildGesichert = G.i;
     const runde = G.i, code = Rm.code, spiel = Sp.spiel, sid = Rm.sid, name = Rm.name;
     const modus = R.sit ? 'sit' : 'begriffe';
-    const besten = (Array.isArray(top) ? top : []).slice(0, 3).map(function (s) { return String(s).slice(0, 120); });
+    const besten = (Array.isArray(top) ? top : []).slice(0, 3).map(function (t) {
+      return (t && typeof t === 'object') ? { x: String(t.x || '').slice(0, 120), n: String(t.n || '').slice(0, 60) } : { x: String(t).slice(0, 120), n: '' };
+    });
     let voll, vor;
     try {
       const dpr = zc.width / (zc.clientWidth || 1);
@@ -3451,7 +3477,7 @@
   }
 
   function baueSpielmodus() {
-    [['begriffe', 'Begriffe'], ['sit', 'Situationen']].forEach(function (m) {
+    [['begriffe', 'Begriffe'], ['sit', 'The World of\nGruppe 1']].forEach(function (m) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'feld';
@@ -3675,7 +3701,7 @@
       terms.push(pool[idx].t);
     }
     const runden = [];
-    for (let r = 1; r <= n; r++) runden.push({ modus: 'zeichnen', name: 'Situationen', nr: r, von: n, zeit: Sit.zeit, versuche: SIT_VERSUCHE, sit: true });
+    for (let r = 1; r <= n; r++) runden.push({ modus: 'zeichnen', name: 'The World of Gruppe 1', nr: r, von: n, zeit: Sit.zeit, versuche: SIT_VERSUCHE, sit: true });
     Sp.spieler = spieler;
     G.runden = runden; G.terms = terms;
     G.i = 0; G.ergebnis = []; G.weg = {}; G.termFuer = {};
@@ -3753,7 +3779,9 @@
       });
     });
     const res = H.liste.map(function (e, k) { return { x: e.x, v: zaehl[k] }; }).sort(function (a, b) { return b.v - a.v; });
-    const top = res.filter(function (r) { return r.v > 0; }).slice(0, 3).map(function (r) { return r.x; });
+    // beste Vorschläge samt Urheber (nur für die Sammelkarte; die Abstimmung selbst blieb anonym)
+    const mitNamen = H.liste.map(function (e, k) { return { x: e.x, v: zaehl[k], n: e.a.map(nameVon).join(' & ') }; }).sort(function (a, b) { return b.v - a.v; });
+    const top = mitNamen.filter(function (r) { return r.v > 0; }).slice(0, 3).map(function (r) { return { x: r.x, n: r.n }; });
     const m = { i: G.i, res: res.slice(0, 10), top: top, p: G.punkte, pr: G.rundePunkte };
     sendeRaum('vErg', m);
     zeigeVoteErgebnis(m);
