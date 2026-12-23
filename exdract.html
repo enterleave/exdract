@@ -253,6 +253,10 @@
     border: 2px solid var(--tinte); border-radius: 14px 10px 13px 11px; background: var(--papier);
   }
   .chip.ich { background: var(--sand); }
+  /* Spielernamen in Neonpink */
+  :root { --neon: #ff1fa3; }
+  .chip, .chat .msg b, .rangleiste .chip, #endeRang li { color: var(--neon); text-shadow: 0 0 1px rgba(74, 61, 47, .55), 0 1px 0 rgba(74, 61, 47, .18); }
+  #endeRang li span { color: var(--tinte); text-shadow: none; }
   .unten2 { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; flex: 0 0 auto; }
 
   /* ===== Runde ===== */
@@ -299,9 +303,11 @@
 
   .popLayer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; z-index: 12; }
   .pop { position: absolute; transform: translate(-50%, -50%); max-width: 86%; text-align: center; }
-  .pop span { display: inline-block; font-weight: 700; font-size: clamp(30px, 10vw, 68px); line-height: 1.1; overflow-wrap: anywhere; animation: popGross 2.1s ease-out forwards; }
+  .pop span { display: inline-block; font-weight: 700; font-size: clamp(30px, 10vw, 68px); line-height: 1.1; overflow-wrap: anywhere; animation: popGross var(--popdauer, 2.1s) ease-out forwards; }
   .pop.ok span { color: #4f6b2e; }
   .pop.zeig span { color: var(--akzent); }
+  .pop.sit span, .pop.sit.klein span { font-size: clamp(15px, 4.2vw, 22px); line-height: 1.2; max-width: 100%; }
+  .pop.sit { max-width: 92%; }
   @keyframes popGross {
     0% { transform: scale(.35); opacity: 0; }
     14% { transform: scale(1.4); opacity: 1; }
@@ -430,6 +436,7 @@
       <button class="feld mini" id="btnRegeln" type="button">Regeln</button>
       <button class="feld mini" id="btnEinladen" type="button" hidden>Einladen</button>
       <button class="feld mini" id="btnRaeume" type="button" hidden>Räume</button>
+      <button class="feld mini" id="btnRaumLoeschen" type="button" hidden>Raum löschen</button>
     </div>
   </section>
 
@@ -526,11 +533,13 @@
     <input id="nameEin" type="text" maxlength="20" placeholder="Dein Name" autocomplete="off" autocapitalize="words">
   </div>
   <button class="feld" id="btnName" type="button">Los geht's</button>
+  <button class="feld klein" id="btnAdminZeigen" type="button">Admin-Anmeldung</button>
 </div>   
       <div class="raumblock" id="loginForm" hidden>
         <div class="eingabe rough-host" id="mailWrap"><input id="loginMail" class="mail" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="E-Mail"></div>
         <div class="eingabe rough-host" id="pwWrap"><input id="loginPw" type="password" autocomplete="current-password" placeholder="Passwort"></div>
         <button class="feld" id="btnLogin" type="button">Anmelden</button>
+        <button class="feld klein" id="btnAdminZurueck" type="button">← Zurück zur Namenseingabe</button>
       </div>
       <p class="meldung mitig" id="loginStatus" aria-live="polite" style="margin-top:12px"></p>
     </div>
@@ -756,7 +765,8 @@
   const Rm = {
     db: null, user: null, name: '', code: '', ch: null, joined: false, aktiv: false,
     stateLokal: true,    // true = das Canvas stammt aus dem lokalen Speicher
-    admin: false, // <- neu !nur Admin kann Spiel starten
+    admin: false, // nur Admins starten das Spiel und erstellen Räume
+    owner: false, // ich habe diesen Raum erstellt (darf ihn löschen)
     leute: [], sid: Math.random().toString(36).slice(2, 10), notiz: '', notizTimer: null, auto: '', weg: null
   };
   const Sync = { snap: new Map() };   // zuletzt abgeglichener Stand: id -> JSON
@@ -1543,11 +1553,11 @@
   const loginForm = $('loginForm'), loginLaden = $('loginLaden'), loginStatus = $('loginStatus'), loginHinweis = $('loginHinweis');
   const raumStatusEl = $('raumStatus'), raumListeEl = $('raumListe'), codeEin = $('codeEin');
   const raumInfoEl = $('raumInfo'), lobbyInfoEl = $('lobbyInfo'), spielerListeEl = $('spielerListe');
-  const btnEinladen = $('btnEinladen'), btnRaeume = $('btnRaeume'), btnBegriffe = $('btnBegriffe');
+  const btnEinladen = $('btnEinladen'), btnRaeume = $('btnRaeume'), btnBegriffe = $('btnBegriffe'), btnRaumLoeschen = $('btnRaumLoeschen');
 
   function neuerCode() {
     let c = '';
-    for (let k = 0; k < 6; k++) c += CODE_ZEICHEN.charAt(Math.floor(Math.random() * CODE_ZEICHEN.length));
+    for (let k = 0; k < 8; k++) c += CODE_ZEICHEN.charAt(Math.floor(Math.random() * CODE_ZEICHEN.length));
     return c;
   }
   function konfiguriert() {
@@ -1581,11 +1591,13 @@
       t = konfiguriert() ? 'Lokal (nicht synchronisiert)' : 'Lokal';
       l = 'Ohne Raum – zum Spielen brauchst du einen Raum.';
     }
+    if (Rm.aktiv && Rm.joined && !Rm.admin) l += ' · Der Admin startet das Spiel.';
     if (Rm.notiz) { t += ' · ' + Rm.notiz; l += ' · ' + Rm.notiz; }
     raumInfoEl.textContent = t;
     lobbyInfoEl.textContent = l;
     btnEinladen.hidden = !Rm.aktiv;
     btnRaeume.hidden = !konfiguriert();
+    btnRaumLoeschen.hidden = !(Rm.aktiv && Rm.owner);
     const rt = Rm.user ? 'Räume' : 'Anmelden';
     if (btnRaeume.textContent !== rt) { btnRaeume.textContent = rt; drawRough(btnRaeume); }
   }
@@ -1675,14 +1687,17 @@
     $('loginMail').value = ''; $('loginPw').value = '';
     $('nameBlock').hidden = true;
     try { sessionStorage.removeItem('quiz-name'); } catch (e) { /* egal */ }
-    zeigeSeite('login');
-    zeigeLoginForm();
-    zeigeLeiste();
+    // Neu starten: erst Name eingeben, dann (anonym) in den Raum – Admins nutzen „Admin-Anmeldung“
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ }
+    location.reload();
   }   
 
   /* ----- Räume ----- */
   function raeumeAnzeigen() {
-    $('angemeldet').textContent = Rm.user ? 'Angemeldet als ' + (Rm.user.email || Rm.name) : '';
+    $('angemeldet').textContent = Rm.user ? (Rm.user.is_anonymous ? 'Gast: ' + Rm.name : 'Angemeldet als ' + (Rm.user.email || Rm.name)) : '';
+    $('btnRaumNeu').hidden = !Rm.admin;                  // Räume erstellen dürfen nur Admins
+    const abt = Rm.user && Rm.user.is_anonymous ? 'Verlassen' : 'Abmelden';
+    if ($('btnAbmelden').textContent !== abt) { $('btnAbmelden').textContent = abt; drawRough($('btnAbmelden')); }
     raumNotiz('');
     ladeRaeume();
   }
@@ -1715,7 +1730,7 @@
         const c = neuerCode();
         const r = await db().rpc('quiz_raum_erstellen', { c: c });
         if (!r.error) { await betreten(c, true); return; }
-        if (r.error.code !== '23505') { raumNotiz('Raum konnte nicht erstellt werden: ' + r.error.message + ' (Wurde das SQL-Skript ausgeführt?)'); return; }
+        if (r.error.code !== '23505') { raumNotiz('Raum konnte nicht erstellt werden: ' + r.error.message + ' (Ist dein Konto als Admin eingetragen? Siehe SQL-Skript, Abschnitt 10.)'); return; }
       }
       raumNotiz('Raum konnte nicht erstellt werden. Bitte noch einmal versuchen.');
     } catch (e) { raumNotiz('Raum konnte nicht erstellt werden: ' + fehlerText(e)); }
@@ -1728,6 +1743,7 @@
     try {
       const r = await db().rpc('quiz_raum_beitreten', { c: c });
       if (r.error) { raumNotiz('Beitritt nicht möglich: ' + r.error.message); return; }
+      if (r.data === 'gesperrt') { raumNotiz('Zu viele falsche Codes. Bitte warte ein paar Minuten.'); return; }
       if (r.data === 'voll') { raumNotiz('Dieser Raum ist voll (höchstens ' + MAX_SPIELER + ' Mitglieder).'); return; }
       if (r.data !== true) { raumNotiz('Diesen Raum gibt es nicht. Prüfe den Code.'); return; }
       await betreten(c, false);
@@ -1799,10 +1815,30 @@
       Rm.aktiv = true; Rm.stateLokal = false;
       setzeZustand(s);
     }
+    Rm.owner = false;
+    try {
+      const o = await db().from('quiz_rooms').select('owner').eq('code', code).maybeSingle();
+      Rm.owner = !!(o && o.data && Rm.user && o.data.owner === Rm.user.id);
+    } catch (e) { /* ohne Löschen-Knopf */ }
     raumNotiz('');
     zeigeSeite('lobby');
     presenceSync();
     zeigeLeiste();
+  }
+
+  // Der Admin hat den Raum gelöscht: erst prüfen, ob es ihn wirklich nicht mehr gibt (Nachrichten könnten gefälscht sein)
+  function raumZuPruefen() {
+    const c = Rm.code;
+    if (!c || Rm.owner) return;
+    setTimeout(async function () {
+      try {
+        const r = await db().from('quiz_members').select('code').eq('code', c);
+        if (r.error || (r.data && r.data.length)) return;
+        zuLokal();
+        zeigeSeite('raum');
+        leisteNotiz('Der Raum wurde vom Admin geschlossen.', 9000);
+      } catch (e) { /* egal */ }
+    }, 800);
   }
 
   function kanalSchliessen() {
@@ -1817,7 +1853,7 @@
     kanalSchliessen();
     rundeStoppen();
     Sp.aktiv = false;
-    Rm.aktiv = false; Rm.code = '';
+    Rm.aktiv = false; Rm.code = ''; Rm.owner = false;
     Sync.snap = new Map();
     ladeLokal();
     zeigeLeiste();
@@ -1891,6 +1927,7 @@
       case 'weg': if (istHost() && Sp.aktiv) { G.weg[m.f] = true; pruefeSpieler(); if (seite === 'sit') sitStatusSenden(); } break;
       case 'astart': gastAuktion(m); break;
       case 'zuf': gastZufall(m); break;
+      case 'raumzu': raumZuPruefen(); break;
       case 'sitstart': gastSit(m); break;
       case 'sitn': case 'sitok': sitHostEmpfang(m); break;
       case 'sits': sitStatusEmpfangen(m); break;
@@ -2197,7 +2234,9 @@
       G.rundePunkte[sid] = pt;
       G.punkte[sid] = (G.punkte[sid] || 0) + pt;
     }
-    const m = { i: G.i, s: sid, n: nameVon(sid), x: (ok || R.sit) ? '' : x, ok: ok, v: n + 1, pt: pt, h: (R.sit && !ok) ? 1 : 0 };
+    // Situationen: der Vorschlag reist in der ohnehin gesendeten Nachricht mit (kein zusätzlicher Traffic), aber ohne Namen
+    const verdeckt = R.sit && !ok;
+    const m = { i: G.i, s: sid, n: verdeckt ? '' : nameVon(sid), x: ok ? '' : x, ok: ok, v: n + 1, pt: pt, h: verdeckt ? 1 : 0 };
     sendeRaum('c', m);
     chatEmpfangen(m);
     pruefeErschoepft();
@@ -2231,7 +2270,7 @@
   function chatEmpfangen(m) {
     if (m.i !== G.i) return;
     const name = String(m.n || '?').slice(0, 20);
-    const x = String(m.x || '').slice(0, 40);
+    const x = String(m.x || '').slice(0, 120);
     const R = G.runden[G.i];
     if (m.s === Rm.sid) {
       G.meine = +m.v || G.meine + 1;
@@ -2240,7 +2279,7 @@
     }
     if (m.ok && m.pt && !istHost()) G.punkte[m.s] = (G.punkte[m.s] || 0) + (+m.pt || 0);
     rangZeigen();
-    if (m.h) return;       // Situationen: falsche Vorschläge bleiben bis zur anonymen Abstimmung verborgen
+    if (m.h) { if (x) popWort(x, 'sit', 2000); return; }       // Situationen: Vorschlag 2 s für alle, anonym, nicht im Chat
     const zeichnet = R && R.modus === 'zeichnen';
     chatZeile(name, x, !!m.ok, '', +m.pt || 0);
     if (m.ok) {
@@ -2257,7 +2296,7 @@
   }
 
   // Wort kurz groß auf einer freien Fläche zeigen
-  function popWort(text, cls) {
+  function popWort(text, cls, ms) {
     const R = G.runden[G.i];
     const zeichnet = !!R && R.modus === 'zeichnen';
     const ref = zeichnet ? begriffBox : mitteEl;
@@ -2271,7 +2310,8 @@
     s.textContent = text;
     d.appendChild(s);
     popLayer.appendChild(d);
-    setTimeout(function () { d.remove(); }, 2300);
+    if (ms) d.style.setProperty('--popdauer', (ms / 1000) + 's');
+    setTimeout(function () { d.remove(); }, ms || 2300);
     while (popLayer.children.length > 6) popLayer.removeChild(popLayer.firstChild);
   }
 
@@ -2420,13 +2460,13 @@
   const BW = 1000;
   const FARBEN_MAL = [
     '#4a3d2f', '#a8613a', '#d4a21f', '#6f8a4f', '#4f7a9b', '#b65c6b',
-    '#7b1e3a', '#1c2f5e', '#9fd28a', '#8c8c8c', '#ffffff'
-  ];   // letzte fünf: Bordeaux, Dunkelblau, Hellgrün, Grau, Weiß
+    '#7b1e3a', '#1c2f5e', '#9fd28a', '#8c8c8c', '#ffffff', '#000000'
+  ];   // ab Bordeaux: Bordeaux, Dunkelblau, Hellgrün, Grau, Weiß, Schwarz
   const STRICHE = [{ name: 'dünn', w: 6 }, { name: 'mittel', w: 16 }, { name: 'dick', w: 36 }];
   const zc = $('zeichenCanvas');
   const zctx = zc.getContext('2d');
   const blatt = $('blatt');
-  const stift = { werk: 'stift', breite: STRICHE[1].w, farbe: FARBEN_MAL[0], down: false };
+  const stift = { werk: 'stift', breite: STRICHE[0].w, farbe: FARBEN_MAL[0], down: false };
   const wz = { werk: {}, striche: [], farben: [] };
   // log-Einträge: { k: 'p' (Freihand) | 'l' (gerade Linie) | 'r' (Fläche), w, c, e, p: [{x,y},...] }
   const Z = { log: [], cur: null, vor: null, rcur: null, pend: [], pendSt: null, neu: false, tm: null, s: 1, ox: 0, oy: 0, bh: 1250 };
@@ -2736,7 +2776,7 @@
   }
 
   /* ================= Bilder: Sammelkarte mit Weihnachtsrahmen ================= */
-  const KARTE_TITEL = 'Fachinformatrix Trading Cards | X-Mas Edition';
+  const KARTE_TITEL = 'FACHINFORMATRIX TRADING CARDS | X-Mas Edition';
   const datumText = function (iso) {
     let d = iso ? new Date(iso) : new Date();
     if (isNaN(d.getTime())) d = new Date();
@@ -2890,7 +2930,7 @@
     x.textAlign = 'right';
     if (sit) {
       x.fillStyle = '#d9b24c'; x.font = FONT(24);
-      x.fillText('Best Suggestions', xr, yT);
+      x.fillText('Was andere darüber denken:', xr, yT);
       const top = Array.isArray(meta.top) ? meta.top.slice(0, 3) : [];
       x.fillStyle = '#f6e7b8';
       if (!top.length) { x.font = FONT(22); x.fillText('–', xr, yT + 38); }
@@ -2948,7 +2988,7 @@
   /* ================= Auktion ================= */
   // Der Gastgeber führt die Auktion: ein Bild nach dem anderen, Gebote in Punkten, Zuschlag nach Ablauf.
   const A = {
-    aktiv: false, fertig: false, modus: 'auktion', liste: [], k: -1, hoch: 0, hochSid: '', hochName: '',
+    aktiv: false, fertig: false, modus: 'auktion', max: 1, liste: [], k: -1, hoch: 0, hochSid: '', hochName: '',
     endAt: 0, laeuft: false, konto: {}, res: [], timer: null, weiter: null, cache: {}, bereitT: null, laden: {}
   };
   const aukInfoEl = $('aukInfo'), aukTimerEl = $('aukTimer'), aukImg = $('aukImg'), aukBildInfo = $('aukBildInfo');
@@ -3004,8 +3044,9 @@
     aukZuruecksetzen();
     A.liste = liste.map(function (l) { return { id: l.id, runde: l.runde, sid: l.sid, name: l.name, begriff: l.begriff }; });
     Sp.spieler.forEach(function (p) { A.konto[p.sid] = G.punkte[p.sid] || 0; });
+    A.max = Math.max(1, Math.ceil(A.liste.length / Math.max(1, Sp.spieler.length)));     // faire Verteilung
     A.aktiv = true;
-    sendeRaum('astart', { l: A.liste, konto: A.konto });
+    sendeRaum('astart', { l: A.liste, konto: A.konto, max: A.max });
     zeigeSeite('auktion');
     A.aktiv = true;       // zeigeSeite setzt beim Verlassen anderer Seiten nichts zurück, hier zur Sicherheit
     aukZeigen();
@@ -3055,6 +3096,7 @@
       return { id: String(l.id), runde: +l.runde || 0, sid: String(l.sid), name: String(l.name || '?').slice(0, 20), begriff: String(l.begriff || '').slice(0, 40) };
     });
     A.konto = (m.konto && typeof m.konto === 'object') ? m.konto : {};
+    A.max = Math.max(1, +m.max || 1);
     A.aktiv = true;
     zeigeSeite('auktion');
     A.aktiv = true;
@@ -3088,6 +3130,11 @@
     aukNeuesBild();
   }
 
+  // Wie viele Bilder hat diese Person schon ersteigert?
+  function aukGewonnen(sid) {
+    return A.res.filter(function (e) { return e && e.s === sid; }).length;
+  }
+
   // Gastgeber: Gebot prüfen (eigene und fremde)
   function gebot(sid, k, v) {
     if (!istHost() || !A.aktiv || !A.laeuft || k !== A.k) return;
@@ -3095,6 +3142,7 @@
     if (!(v > A.hoch) || v < 1 || v > 1000000) return;
     if (G.weg[sid] || !Sp.spieler.some(function (p) { return p.sid === sid; })) return;
     if (v > (A.konto[sid] || 0)) return;
+    if (aukGewonnen(sid) >= A.max) return;
     A.hoch = v; A.hochSid = sid; A.hochName = nameVon(sid);
     let rest = A.endAt - performance.now();
     if (rest < AUK_NACH) { rest = AUK_NACH; A.endAt = performance.now() + rest; }   // Nachspielzeit bei spätem Gebot
@@ -3201,6 +3249,7 @@
     v = Math.floor(+v);
     if (!(v >= 1)) { aukMeldungEl.textContent = 'Bitte ein Gebot eingeben.'; return; }
     if (v <= A.hoch) { aukMeldungEl.textContent = 'Das Gebot muss höher sein als ' + A.hoch + '.'; return; }
+    if (aukGewonnen(Rm.sid) >= A.max) { aukMeldungEl.textContent = 'Du hast schon ' + A.max + (A.max === 1 ? ' Bild' : ' Bilder') + ' ersteigert – mehr sind nicht erlaubt.'; return; }
     if (v > (A.konto[Rm.sid] || 0)) { aukMeldungEl.textContent = 'Dafür reichen deine Punkte nicht (du hast ' + (A.konto[Rm.sid] || 0) + ').'; return; }
     aukMeldungEl.textContent = '';
     if (istHost()) gebot(Rm.sid, A.k, v);
@@ -3261,14 +3310,15 @@
       else if (e && e.s) aukHochEl.textContent = 'Zuschlag: ' + e.n + ' für ' + e.v + ' P.';
       else if (e) aukHochEl.textContent = 'Kein Gebot – das Bild bleibt unverkauft';
       else aukHochEl.textContent = '';
-      aukKontoEl.textContent = 'Deine Punkte: ' + ich + (A.hochSid === Rm.sid && A.laeuft ? ' · du führst' : '');
+      const meine = aukGewonnen(Rm.sid), voll = meine >= A.max;
+      aukKontoEl.textContent = 'Deine Punkte: ' + ich + ' · Bilder: ' + meine + ' von höchstens ' + A.max + (voll ? ' (Limit erreicht)' : '') + (A.hochSid === Rm.sid && A.laeuft ? ' · du führst' : '');
       AUK_SCHRITTE.forEach(function (s) {
         const btn = $(s[0]);
-        btn.disabled = !A.laeuft || A.hoch + s[1] > ich;
+        btn.disabled = !A.laeuft || A.hoch + s[1] > ich || voll;
         btn.textContent = '+' + s[1];
       });
-      $('btnBieten').disabled = !A.laeuft;
-      aukSumme.disabled = !A.laeuft;
+      $('btnBieten').disabled = !A.laeuft || voll;
+      aukSumme.disabled = !A.laeuft || voll;
     }
 
     // Punktestand aller
@@ -3407,7 +3457,7 @@
       b.className = 'feld';
       b.textContent = m[1];
       spielmodiEl.appendChild(b);
-      registerRough(b, { seed: newSeed(), fill: NORMAL, sw: 2.1 });
+      registerRough(b, { seed: newSeed(), fill: m[0] === 'sit' ? '#f6c9dc' : NORMAL, sw: 2.1 });
       b.addEventListener('click', function () {
         spielmodus = m[0];
         modiHinweis.textContent = '';
@@ -3449,7 +3499,7 @@
     Object.keys(spielmodusKnoepfe).forEach(function (k) {
       const b = spielmodusKnoepfe[k];
       b.setAttribute('aria-pressed', String(k === spielmodus));
-      b._rough.fill = k === spielmodus ? AKTIV : NORMAL;
+      b._rough.fill = k === 'sit' ? (k === spielmodus ? '#ee7fb1' : '#f6c9dc') : (k === spielmodus ? AKTIV : NORMAL);
       drawRough(b);
     });
     modiEl.hidden = sit;
@@ -3797,7 +3847,7 @@
   function initSpiel() {
     // handgezeichnete Ränder
     [['regelnBox', '#f6eedb', 2.2], ['btnRegelnZurueck', NORMAL, 2], ['btnStarten', '#e3cfa6', 2.2],
-     ['btnBegriffe', NORMAL, 1.9], ['btnRegeln', NORMAL, 1.9], ['btnEinladen', NORMAL, 1.9], ['btnRaeume', NORMAL, 1.9],
+     ['btnBegriffe', NORMAL, 1.9], ['btnRegeln', NORMAL, 1.9], ['btnEinladen', NORMAL, 1.9], ['btnRaeume', NORMAL, 1.9], ['btnRaumLoeschen', NORMAL, 1.9], ['btnName', '#e3cfa6', 2.1], ['nameWrap', '#fffaf0'], ['btnAdminZeigen', NORMAL, 1.9], ['btnAdminZurueck', NORMAL, 1.9],
      ['loginBox', '#f6eedb', 2.2], ['mailWrap', '#fffaf0'], ['pwWrap', '#fffaf0'], ['btnLogin', '#e3cfa6', 2.1], ['btnLoginLokal', NORMAL, 2.1],
      ['raumBox', '#f6eedb', 2.2], ['btnRaeumeZurueck', NORMAL, 2], ['btnRaumNeu', '#e3cfa6', 2.1], ['codeWrap', '#fffaf0'],
      ['btnBeitreten', '#e3cfa6', 2.1], ['btnAbmelden', '#e2b9a2', 2.1],
@@ -3833,12 +3883,33 @@
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(link).then(
-            function () { leisteNotiz('Einladungslink kopiert. Die Person braucht ein eigenes Konto.', 7000); },
+            function () { leisteNotiz('Einladungslink kopiert. Wer ihn öffnet, tritt mit Namen bei (Code: ' + Rm.code + ').', 9000); },
             function () { leisteNotiz('Link: ' + link, 20000); });
           return;
         }
       } catch (e) { /* weiter */ }
       leisteNotiz('Link: ' + link, 20000);
+    });
+    let loeschBereit = false, loeschTm = null;
+    btnRaumLoeschen.addEventListener('click', async function () {
+      if (!loeschBereit) {
+        loeschBereit = true;
+        btnRaumLoeschen.textContent = 'Wirklich löschen?';
+        drawRough(btnRaumLoeschen);
+        loeschTm = setTimeout(function () { loeschBereit = false; btnRaumLoeschen.textContent = 'Raum löschen'; drawRough(btnRaumLoeschen); }, 3500);
+        return;
+      }
+      clearTimeout(loeschTm); loeschBereit = false;
+      btnRaumLoeschen.textContent = 'Raum löschen'; drawRough(btnRaumLoeschen);
+      const c = Rm.code;
+      try {
+        sendeRaum('raumzu');
+        const r = await db().from('quiz_rooms').delete().eq('code', c);
+        if (r.error) throw r.error;
+        zuLokal();
+        zeigeSeite('raum');
+        raumNotiz('Raum ' + c + ' wurde gelöscht (mit allen Bildern und Begriffen).');
+      } catch (e) { leisteNotiz('Löschen nicht möglich: ' + fehlerText(e), 7000); }
     });
 
     // Runde
@@ -3857,6 +3928,8 @@
       $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); anmelden(); } });
     });
     $('btnLoginLokal').addEventListener('click', function () { Rm.auto = ''; zuLokal(); zeigeSeite('lobby'); });
+    $('btnAdminZeigen').addEventListener('click', function () { $('nameBlock').hidden = true; loginForm.hidden = false; loginMeldung(''); });
+    $('btnAdminZurueck').addEventListener('click', function () { loginForm.hidden = true; $('nameBlock').hidden = false; loginMeldung(''); });
     $('btnName').addEventListener('click', nameAbschliessen);                                                                       // NAME !NEU
     $('nameEin').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); nameAbschliessen(); } });  // NAME !NEU
     $('btnRaeumeZurueck').addEventListener('click', function () { zeigeSeite('lobby'); });
