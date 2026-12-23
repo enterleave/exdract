@@ -253,6 +253,8 @@
     border: 2px solid var(--tinte); border-radius: 14px 10px 13px 11px; background: var(--papier);
   }
   .chip.ich { background: var(--sand); }
+  .chip .kick { font: inherit; font-size: 15px; line-height: 1; margin: -4px -8px -4px 4px; padding: 5px 8px; border: 0; background: none; color: var(--tinte); cursor: pointer; }
+  .chip.frage { background: #e3b0a0; }
   /* Spielernamen in Neonpink */
   :root { --neon: #ff1fa3; }
   .chip, .chat .msg b, .rangleiste .chip, #endeRang li { color: var(--neon); text-shadow: 0 0 1px rgba(74, 61, 47, .55), 0 1px 0 rgba(74, 61, 47, .18); }
@@ -286,10 +288,15 @@
   #seiteRunde.ratend #werkzeuge { display: none; }
   #seiteRunde:not(.ratend) .ratenzeile { display: none; }
   #seiteRunde.ratend #zeichenCanvas, #seiteRunde:not(.zeichnet) .zeichnen { pointer-events: none; cursor: default; }
-  .ratenListe { display: none; flex-wrap: wrap; gap: 4px 10px; justify-content: center; font-size: 14px; font-weight: 700; max-height: 4.6em; overflow: hidden; }
+  .ratenListe { display: none; flex-wrap: wrap; gap: 4px 10px; justify-content: center; font-size: 14px; font-weight: 700; max-height: 6.4em; overflow: hidden; }
   #seiteRunde.ratend.zeichnet .ratenListe { display: flex; }
   .ratenListe span { opacity: .85; }
   .ratenListe .neu { color: var(--akzent); }
+  .striche { flex: 1 0 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 4px 20px; font-size: 18px; line-height: 1.15; margin-bottom: 3px; }
+  .striche div { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .striche i { font-style: normal; min-width: 11px; height: 1.2em; text-align: center; }
+  .striche i.s { border-bottom: 2.5px solid var(--tinte); }
+  .striche small { font-size: 12px; opacity: .7; }
 
   .chat { flex: 1; min-height: 0; width: 100%; max-width: 560px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 4px 10px; font-size: 14px; }
   .chat .msg { overflow-wrap: anywhere; }
@@ -315,6 +322,28 @@
     78% { transform: scale(1.15); opacity: 1; }
     100% { transform: scale(1.25); opacity: 0; }
   }
+
+  /* Reaktionen */
+  .emo { position: absolute; bottom: 90px; text-align: center; animation: emoHoch 2.6s ease-out forwards; }
+  .emo .bild { display: block; font-size: 44px; line-height: 1.1; }
+  .emo svg { width: 52px; height: 52px; display: block; margin: auto; }
+  .emo small { font-size: 11px; font-weight: 700; background: rgba(255, 250, 240, .8); padding: 0 5px; border-radius: 8px; }
+  @keyframes emoHoch {
+    0% { transform: translateY(20px) scale(.4) rotate(-8deg); opacity: 0; }
+    15% { transform: translateY(0) scale(1.15) rotate(6deg); opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translateY(-38vh) scale(1) rotate(-6deg); opacity: 0; }
+  }
+  .emoWahl { position: absolute; right: 8px; bottom: 74px; z-index: 13; display: grid; grid-template-columns: repeat(6, 44px); gap: 2px; padding: 8px; background: var(--papier); border: 2px solid var(--tinte); border-radius: 14px 10px 13px 11px; }
+  .emoWahl button { width: 44px; height: 44px; padding: 0; font-size: 26px; line-height: 1; background: none; border: 0; cursor: pointer; color: inherit; }
+  .emoWahl button svg { width: 34px; height: 34px; display: block; margin: auto; }
+  .emoWahl.warte button { opacity: .35; }
+  .ratenzeile #btnEmo { padding: 6px 10px; }
+  #btnEmo svg.gesicht { position: static; z-index: auto; width: 26px; height: 26px; display: block; }
+  /* Titel am Ende */
+  .titelListe { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 2px dashed rgba(74, 61, 47, .28); font-size: 15px; line-height: 1.35; }
+  .titelListe li { margin: 0 0 8px; }
+  .titelListe small { display: block; font-size: 12px; opacity: .75; }
 
   /* Zeichnen: so groß wie möglich */
   #seiteRunde .zeichnen { gap: 6px; }
@@ -348,11 +377,28 @@
   .wzreihe { gap: 4px 6px; }
   /* Auktion */
   .aukBild { padding: 12px; text-align: center; }
-  #aukGalerie { padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  #aukGalerie { padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   #aukGalerie[hidden] { display: none; }
   #aukGalerie img { width: 100%; display: block; border-radius: 4px; }
+  #aukGalerie button { position: relative; display: block; padding: 3px; border: 3px solid transparent; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  #aukGalerie button:disabled { cursor: default; }
+  #aukGalerie button.eigen { opacity: .6; }
+  #aukGalerie button.an { border-color: #d4a21f; background: #f3dd9a; }
+  #aukGalerie button svg { display: none; position: absolute; right: -4px; top: -6px; width: 46px; height: 46px; background: var(--papier); border: 2px solid var(--tinte); border-radius: 50%; padding: 3px; }
+  #aukGalerie button.an svg { display: block; }
+  #aukGalerie small { display: block; font-size: 12px; margin-top: 3px; }
+  #aukGalerie.ehre { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  #aukGalerie.ehre img { max-height: 58vh; width: auto; max-width: 100%; margin: auto; animation: ehreRein .7s ease-out; }
+  #aukGalerie.ehre button { border-color: transparent; background: none; opacity: 1; }
+  #aukGalerie.ehre button svg { display: none; }
+  @keyframes ehreRein { 0% { transform: scale(.5) rotate(-6deg); opacity: 0; } 70% { transform: scale(1.05) rotate(1deg); opacity: 1; } 100% { transform: none; } }
+  .wahlInfo { margin: 0; text-align: center; font-size: 15px; line-height: 1.4; font-weight: 700; }
+  .applausLayer { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; z-index: 20; }
+  .applausLayer .emo { bottom: 12vh; animation-fill-mode: both; }
+  .applausLayer .emo svg { width: 74px; height: 74px; }
   #aukGalerie .leer { aspect-ratio: 3/4; background: #0001; border-radius: 4px; }
-  .aukBild img { display: block; margin: 0 auto; max-width: 100%; max-height: 46vh; object-fit: contain; }
+  .aukBild canvas[hidden] { display: none; }
+  .aukBild img, .aukBild canvas { display: block; margin: 0 auto; max-width: 100%; max-height: 46vh; object-fit: contain; }
   .aukHoch { font-size: clamp(19px, 5.2vw, 28px); font-weight: 700; text-align: center; overflow-wrap: anywhere; }
   .aukKonto { text-align: center; font-size: 14px; margin-top: 4px; opacity: .85; }
   .aukSchnell { display: flex; gap: 8px; margin: 12px 0 10px; }
@@ -360,7 +406,7 @@
   .feld:disabled { opacity: .45; }
   .codezeile .eingabe input[type="number"] { letter-spacing: 0; text-transform: none; }
   #seiteAuktion .box h2 { font-size: 22px; }
-  .aukBild img { max-height: 58vh; }
+  .aukBild img, .aukBild canvas { max-height: 58vh; }
   /* Spielmodus, Situationen, Rangliste, Abstimmung */
   .spielmodi { display: flex; gap: 10px; flex: 0 0 auto; }
   .spielmodi .feld { flex: 1; white-space: pre-line; line-height: 1.2; }
@@ -393,6 +439,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .card.neu, .pop span { animation: none; }
+    .emo { animation: none; }
     .feld { transition: none; }
     .frage span { animation: none; }
   }
@@ -434,6 +481,7 @@
     <p class="raumtext schmal" id="rundenHinweis" style="text-align:center;opacity:.75;font-size:13px">Eine Runde: Jede Person ist einmal dran (bei 4 Spielern und 2 Runden sind es 8 Züge).</p>
     <p class="meldung mitig schmal" id="modiHinweis" aria-live="polite"></p>
     <div class="aktionen schmal">
+      <button class="feld" id="btnZurueck" type="button" hidden>Zurück ins laufende Spiel</button>
       <button class="feld" id="btnStarten" type="button">Starten</button>
     </div>
     <div class="unten2 schmal">
@@ -584,6 +632,7 @@
   <section class="seite" id="seiteRunde" hidden>
     <div class="rundenkopf">
       <button class="feld klein" id="btnBeenden" type="button">Beenden</button>
+      <button class="feld klein" id="btnPause" type="button" title="Pause" aria-label="Pause" style="padding:6px 12px" hidden>❚❚</button>
       <div class="rundenInfo" id="rundeInfo"></div>
       <div class="timer klein" id="timerKlein" hidden>00:30</div>
     </div>
@@ -607,19 +656,28 @@
     <div class="ratenzeile" id="ratenZeile">
       <div class="eingabe rough-host" id="ratenWrap"><input id="ratenFeld" type="text" maxlength="40" placeholder="Dein Begriff …" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></div>
       <button class="feld" id="btnRaten" type="button">Raten</button>
+      <button class="feld" id="btnEmo" type="button" title="Reaktion" aria-label="Reaktion senden" aria-expanded="false"><svg class="gesicht" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C17.500 3 21 7 21 12C21 17 17 21 12 21C7 21 3 17.500 3 12C3 7 6.500 3 12 3Z"/><path d="M8.500 9.500v.6M15.500 9.500v.6M8 14.500q4 4 8 0"/></svg></button>
     </div>
     <div class="popLayer" id="popLayer" aria-hidden="true"></div>
+    <div class="popLayer" id="emoLayer" aria-hidden="true"></div>
+    <div class="emoWahl" id="emoWahl" hidden></div>
     <div class="voteLayer" id="voteLayer" hidden>
       <div class="vote-kopf"><div class="vote-titel" id="voteTitel">Abstimmung</div><div class="timer klein" id="voteTimer">00:15</div></div>
       <div class="vote-richtig" id="voteRichtig"></div>
       <div class="vote-info" id="voteInfo"></div>
       <div class="vote-liste" id="voteListe"></div>
+      <button class="feld" id="btnVoteFertig" type="button" hidden>Fertig</button>
     </div>
     <div class="vorlauf" id="vorlauf" hidden>
       <div class="vl-info" id="vlInfo"></div>
       <h2 class="vl-begriff" id="vlBegriff"></h2>
       <div class="frage gross" id="vlFrage" hidden><span>?</span></div>
       <div class="zahl" id="vlZahl">3</div>
+    </div>
+    <div class="vorlauf" id="pauseLayer" hidden>
+      <h2 class="vl-begriff">Pause</h2>
+      <div class="vl-info" id="pauseInfo"></div>
+      <button class="feld" id="btnWeiter" type="button" hidden>Weiter</button>
     </div>
   </section>
 
@@ -628,6 +686,7 @@
     <div class="kopfzeile schmal"><h2>Geschafft!</h2></div>
     <div class="box schmal rough-host" id="endeBox">
       <ol class="rang" id="endeRang"></ol>
+      <ul class="titelListe" id="endeTitel" hidden></ul>
       <ol class="ergebnisse" id="endeListe"></ol>
     </div>
     <p class="meldung mitig schmal" id="endeHinweis" aria-live="polite"></p>
@@ -669,9 +728,12 @@
       <div class="rundenInfo" id="aukInfo"></div>
       <div class="timer klein" id="aukTimer">00:10</div>
     </div>
+    <p class="wahlInfo schmal" id="aukWahlInfo" aria-live="polite" hidden></p>
     <div class="box schmal rough-host" id="aukGalerie" hidden></div>
+    <div class="applausLayer" id="aukApplaus" aria-hidden="true"></div>
     <div class="box schmal rough-host aukBild" id="aukBild" hidden>
       <img id="aukImg" alt="Gezeichnetes Bild" hidden>
+      <canvas id="aukFilm" hidden></canvas>
       <p class="raumtext" id="aukBildInfo" style="margin-top:8px"></p>
     </div>
     <div class="box schmal rough-host" id="aukGebot">
@@ -702,7 +764,8 @@
     </div>
   </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- feste Version, damit ein fremdes Update das Spiel nicht lahmlegt -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <!-- Zugangsdaten stehen in der separaten Datei config.js (neben dieser Datei), damit ein Update
      dieser HTML-Datei sie nie überschreibt. Fehlt config.js, arbeitet die App ohne Anmeldung. -->
 <script src="config.js"></script>
@@ -724,14 +787,18 @@
   const KARTE_STD = '#faf3e3';
   const AKTIV = '#dcc496', NORMAL = '#faf3e3';
   const RAND = 12;            // Mindestabstand zum Canvas-Rand
+  const WARTE_RUECKKEHR = 60000;   // so lange wartet der Gastgeber, wenn alle anderen weg sind
   const MAX_SPIELER = 22;
   // Wertung (hier anpassen)
   const P_ERSTER = 60;       // Punkte für die erste richtige Antwort
   const P_MIN = 2;           // Untergrenze für alle, die danach richtig raten
   const P_FAKTOR = 0.8;      // jede weitere richtige Antwort: Vorgänger x 0,8 (exponentiell abwärts)
   const P_NICHT = 1;         // nicht erraten
-  const P_ERKL_OK = 30;      // Erklärende/Zeichnende: wenn mindestens eine Person richtig lag
-  const P_ERKL_NICHT = 1;    // Erklärende/Zeichnende: wenn niemand richtig lag
+  const P_ERKL_OK = 15;      // Erklärende/Zeichnende: für die erste Person, die es richtig errät,
+                             // jede weitere bringt weniger (x P_FAKTOR): 15, 12, 10, 8, 6, 5, 4, 3 ... mindestens 1
+  const P_ERKL_VERSUCH = 1;  // ... und für jeden Rateversuch der anderen (auch falsche)
+  const NAH_FREI = 3;        // so viele „Knapp dran“-Tippfehler pro Runde kosten keinen Versuch
+  const P_ERKL_NICHT = 1;    // Erklärende/Zeichnende: mindestens (niemand hat geraten)
   const punkteFuerRang = k => Math.max(P_MIN, Math.round(P_ERSTER * Math.pow(P_FAKTOR, k)));
   // Zeichnen live senden: ungefähr so viele Nachrichten pro Sekunde insgesamt (Supabase Free: 100/s, Pro: 500/s)
   const EVENTS_ZEICHNEN = 60;
@@ -739,11 +806,13 @@
   const AUK_VOR = 10000;     // Galerie vor der Auktion
   const AUK_ZEIT = 10000;    // Zeit pro Bild
   const AUK_NACH = 5000;     // Gebot in den letzten 5 s setzt die Restzeit auf 5 s
+  const WAHL_ZEIT = 90000;   // Bild des Abends: endet, sobald alle gewählt haben, spätestens nach dieser Zeit
+  const EHRE_ZEIT = 7000;    // so lange wird das Siegerbild gefeiert
   const AUK_PAUSE = 5000;    // Pause nach dem Zuschlag
   // Spielmodus „Situationen“
   const P_SIT = 30;          // Punkte für eine richtig erratene Situation (alle, die sie erraten)
   const P_VOTE = 1;          // Punkte pro Stimme für einen Vorschlag
-  const VOTE_ZEIT = 15000;   // Abstimmung (ms)
+  const VOTE_ZEIT = 90000;   // Abstimmung: endet, sobald alle „Fertig“ sind, spätestens nach dieser Zeit (ms)
   const VOTE_STIMMEN = 5;    // Stimmen pro Person und Bild
   const VOTE_ERG = 7000;     // Anzeige des Ergebnisses (ms)
   const SIT_SCHWELLE = 0.7;  // Ähnlichkeit (0–1), ab der eine Beschreibung als „erraten“ gilt
@@ -777,8 +846,82 @@
     stateLokal: true,    // true = das Canvas stammt aus dem lokalen Speicher
     admin: false, // nur Admins starten das Spiel und erstellen Räume
     owner: false, // ich habe diesen Raum erstellt (darf ihn löschen)
-    leute: [], sid: (function () { let x = ''; try { x = sessionStorage.getItem('quiz-sid') || ''; } catch (e) { /* egal */ } if (!/^[a-z0-9]{6,12}$/.test(x)) { x = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('quiz-sid', x); } catch (e) { /* egal */ } } return x; })(), notiz: '', notizTimer: null, auto: '', weg: null
+    leute: [], sid: Math.random().toString(36).slice(2, 10).padEnd(6, '0'), notiz: '', notizTimer: null, auto: '', weg: null,
+    zurueck: false,      // es läuft (vermutlich) ein Spiel, in das ich zurück kann
+    getrennt: 0, betritt: false, alt: null
   };
+
+  /* ----- Wiedererkennen: gleicher Browser = gleiche Person ----- */
+  // Kennung, Name und Raum stehen im localStorage und überleben so das Schließen des Browsers (höchstens 6 Stunden).
+  // Eine Web-Lock-Sperre je Kennung verhindert, dass zwei offene Tabs dieselbe Person sind.
+  const ICH_KEY = 'quiz-ich-v1', ICH_MS = 6 * 3600 * 1000;
+  const sidOk = function (x) { return /^[a-z0-9]{6,12}$/.test(x || ''); };
+  const Sperre = { sid: '', frei: null };
+  function ichLesen() {
+    try {
+      const o = JSON.parse(localStorage.getItem(ICH_KEY) || 'null');
+      return o && sidOk(o.sid) && Date.now() - (+o.t || 0) < ICH_MS ? o : null;
+    } catch (e) { return null; }
+  }
+  function ichMerken() {
+    if (!Rm.code || !Rm.aktiv) return;
+    try { localStorage.setItem(ICH_KEY, JSON.stringify({ sid: Rm.sid, name: Rm.name, raum: Rm.code, t: Date.now() })); } catch (e) { /* egal */ }
+  }
+  function ichVergessen() {
+    const o = ichLesen();
+    if (o && o.sid === Rm.sid) { try { localStorage.removeItem(ICH_KEY); } catch (e) { /* egal */ } }
+  }
+  function sidSetzen(sid) {
+    Rm.sid = sid;
+    try { sessionStorage.setItem('quiz-sid', sid); } catch (e) { /* egal */ }
+  }
+  // holen = true: die Kennung einem anderen offenen Tab wegnehmen
+  function sidSperren(sid, holen) {
+    return new Promise(function (ok) {
+      if (!navigator.locks || !window.AbortController) { ok(true); return; }
+      const ac = new AbortController();
+      let hat = false;
+      const tm = setTimeout(function () { if (!hat) ac.abort(); }, 1500);
+      navigator.locks.request('quiz-sid-' + sid, holen ? { steal: true } : { signal: ac.signal }, function () {
+        hat = true; clearTimeout(tm);
+        if (Sperre.frei) Sperre.frei();
+        Sperre.sid = sid;
+        return new Promise(function (frei) { Sperre.frei = frei; ok(true); });
+      }).catch(function () {
+        clearTimeout(tm);
+        if (!hat) ok(false);
+        else if (Sperre.sid === sid) tabUebernommen();
+      });
+    });
+  }
+  // Beim Laden: Wer bin ich? (gleicher Tab -> sessionStorage, neuer Tab/Browser neu geöffnet -> localStorage)
+  async function sidKlaeren(linkCode) {
+    let tab = '';
+    try { tab = sessionStorage.getItem('quiz-sid') || ''; } catch (e) { /* egal */ }
+    const alt = ichLesen();
+    const passt = alt && (!linkCode || linkCode === alt.raum);
+    const wunsch = sidOk(tab) ? tab : (passt ? alt.sid : '');
+    if (wunsch && await sidSperren(wunsch)) {
+      sidSetzen(wunsch);
+      if (!sidOk(tab)) { try { sessionStorage.setItem('quiz-name', alt.name || ''); sessionStorage.setItem('quiz-raum', alt.raum || ''); } catch (e) { /* egal */ } }
+      return;
+    }
+    if (wunsch) {      // ist in einem anderen Tab noch offen: nach dem Namen fragen, gleicher Name = hier weiterspielen
+      let name = alt && alt.sid === wunsch ? alt.name : '';
+      try { name = name || sessionStorage.getItem('quiz-name') || ''; sessionStorage.removeItem('quiz-name'); } catch (e) { /* egal */ }
+      Rm.alt = { sid: wunsch, name: name };
+    }
+    sidSetzen(Rm.sid);
+    await sidSperren(Rm.sid);
+  }
+  function tabUebernommen() {
+    try { sessionStorage.removeItem('quiz-sid'); } catch (e) { /* egal */ }
+    zuLokal(true);
+    zeigeSeite('lobby');
+    modiHinweis.textContent = 'Du spielst in einem anderen Tab weiter. Dieser hier kann zu.';
+  }
+  window.addEventListener('pagehide', ichMerken);
+  setInterval(ichMerken, 60000);
   const Sync = { snap: new Map() };   // zuletzt abgeglichener Stand: id -> JSON
 
   let saveTimer = null;
@@ -1614,6 +1757,60 @@
   }
   function raumNotiz(t) { raumStatusEl.textContent = t || ''; }
 
+  /* ----- Admin: jemanden rauswerfen (zwei Tipper). Wer raus ist, kann den Raum 10 Minuten lang nicht betreten. ----- */
+  const RAUS_KEY = 'quiz-raus-v1', RAUS_MS = 10 * 60000;
+  const gekickt = {};
+  let kickFrage = '', kickT = 0;
+  function istRaus(sid) { return (gekickt[sid] || 0) > Date.now(); }
+  function kickNeuZeigen() {
+    if (seite === 'lobby') zeigeLobby();
+    else if (seite === 'runde') rangZeigen();
+    else if (seite === 'sit') sitZeigen();
+    else if (seite === 'auktion') aukZeigen();
+  }
+  function kickKnopf(chip, sid, name) {
+    if (!Rm.admin || sid === Rm.sid || (Sp.aktiv && (!istHost() || G.weg[sid] && istRaus(sid)))) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'kick'; b.title = name + ' rauswerfen';
+    b.setAttribute('aria-label', b.title);
+    if (kickFrage === sid) { chip.classList.add('frage'); b.textContent = 'raus?'; } else b.textContent = '×';
+    b.addEventListener('click', function () {
+      clearTimeout(kickT);
+      if (kickFrage === sid) { kickFrage = ''; rauswerfen(sid); return; }
+      kickFrage = sid;
+      kickT = setTimeout(function () { kickFrage = ''; kickNeuZeigen(); }, 3500);
+      kickNeuZeigen();
+    });
+    chip.appendChild(b);
+  }
+  function rauswerfen(sid) {
+    if (!Rm.admin || sid === Rm.sid) return;
+    gekickt[sid] = Date.now() + RAUS_MS;
+    sendeRaum('kick', { to: sid });
+    Rm.leute = Rm.leute.filter(function (p) { return p.sid !== sid; });
+    if (istHost()) {
+      G.weg[sid] = true; G.absicht[sid] = Sp.spiel;
+      if (G.nachzug) delete G.nachzug[sid];
+      pruefeSpieler();
+      if (seite === 'sit') sitStatusSenden();
+    }
+    zeigeLeiste();
+    kickNeuZeigen();
+  }
+  function rausgeworfen(m) {
+    if (Rm.admin || istHost() || (Sp.aktiv && m.f !== Sp.hostSid)) return;
+    try { localStorage.setItem(RAUS_KEY, JSON.stringify({ raum: Rm.code, t: Date.now() + RAUS_MS })); } catch (e) { /* egal */ }
+    zuLokal();
+    zeigeSeite('raum');
+    raumNotiz('Der Admin hat dich aus dem Raum genommen. In 10 Minuten kannst du wieder beitreten.');
+  }
+  function rausMinuten(code) {
+    try {
+      const r = JSON.parse(localStorage.getItem(RAUS_KEY) || 'null');
+      return r && r.raum === code && r.t > Date.now() ? Math.ceil((r.t - Date.now()) / 60000) : 0;
+    } catch (e) { return 0; }
+  }
+
   function zeigeLobby() {
     zeigeLeiste();
     spielerListeEl.innerHTML = '';
@@ -1622,6 +1819,7 @@
         const c = document.createElement('span');
         c.className = 'chip' + (p.sid === Rm.sid ? ' ich' : '');
         c.textContent = p.sid === Rm.sid ? p.name + ' (du)' : p.name;
+        kickKnopf(c, p.sid, p.name);
         spielerListeEl.appendChild(c);
       });
     }
@@ -1630,6 +1828,7 @@
     const bt = 'Begriffe (' + n + ')';
     if (btnBegriffe.textContent !== bt) { btnBegriffe.textContent = bt; drawRough(btnBegriffe); }
     $('btnStarten').disabled = !Rm.admin;
+    $('btnZurueck').hidden = !(Rm.aktiv && Rm.zurueck);
     // Start-Button nur für Admins aktiv //NEU!
     const bs = $('btnStarten');
     bs.disabled = !Rm.admin;
@@ -1697,6 +1896,7 @@
     Rm.admin = false;
     $('loginMail').value = ''; $('loginPw').value = '';
     $('nameBlock').hidden = true;
+    ichVergessen();
     try { sessionStorage.removeItem('quiz-name'); sessionStorage.removeItem('quiz-raum'); } catch (e) { /* egal */ }
     // Neu starten: erst Name eingeben, dann (anonym) in den Raum – Admins nutzen „Admin-Anmeldung“
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ }
@@ -1767,19 +1967,21 @@
       Rm.ch = ch;
       ch.on('broadcast', { event: 'm' }, function (msg) { if (Rm.ch === ch && msg && msg.payload) empfange(msg.payload); });
       ch.on('presence', { event: 'sync' }, function () { if (Rm.ch === ch) presenceSync(); });
-      let fertig = false;
+      let fertig = false, warDrin = false;
       const ende = function (ok) { if (!fertig) { fertig = true; clearTimeout(zeit); resolve(ok); } };
       const zeit = setTimeout(function () { ende(false); }, 8000);
       ch.subscribe(function (status) {
         if (Rm.ch !== ch) return;
         if (status === 'SUBSCRIBED') {
-          Rm.joined = true;
+          const wieder = warDrin;
+          Rm.joined = true; warDrin = true; Rm.getrennt = 0;
           try {
             const r = ch.track({ sid: Rm.sid, name: Rm.name, t: Date.now() });
             if (r && r.catch) r.catch(function () {});
           } catch (e) { /* egal */ }
           zeigeLeiste();
           ende(true);
+          if (wieder) wiederVerbunden();
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           Rm.joined = false; zeigeLeiste(); ende(false);
         }
@@ -1788,9 +1990,19 @@
   }
 
   async function betreten(code, neu) {
+    Rm.betritt = true;
+    try { await betretenIntern(code, neu); } finally { Rm.betritt = false; }
+  }
+  async function betretenIntern(code, neu) {
+    const min = Rm.admin ? 0 : rausMinuten(code);
+    if (min) {
+      zeigeSeite('raum');
+      raumNotiz('Der Admin hat dich aus diesem Raum genommen. Noch ' + min + (min === 1 ? ' Minute' : ' Minuten') + ' warten.');
+      return;
+    }
     await flushSync();
-    kanalSchliessen();
-    Sp.aktiv = false;
+    await kanalSchliessen();
+    Sp.aktiv = false; Rm.zurueck = false;
     Rm.code = code;
     raumNotiz('Öffne Raum …');
     const ok = await kanalOeffnen(code);
@@ -1836,8 +2048,62 @@
     zeigeSeite('lobby');
     presenceSync();
     zeigeLeiste();
-    if (!Sp.aktiv) sendeRaum('hallo');      // Falls ich mitten im Spiel neu geladen habe: Gastgeber schickt den Stand
+    ichMerken();
+    // Falls gerade ein Spiel läuft, in dem ich war: Der Gastgeber schickt den Stand.
+    // Mehrmals fragen, weil er mein altes Verschwinden evtl. erst verzögert bemerkt.
+    const ch = Rm.ch;
+    if (standFortsetzen()) return;          // ich war Gastgeber und habe neu geladen
+    halloSenden();
+    [8000, 20000, 40000, 60000].forEach(function (ms) {
+      setTimeout(function () { if (Rm.ch === ch && !Sp.aktiv && !Rm.zurueck && seite === 'lobby') halloSenden(); }, ms);
+    });
   }
+
+  /* ----- Verbindung war weg und ist wieder da ----- */
+  // dabei = ich bin noch im Spiel (nur kurz getrennt)
+  function halloSenden(dabei) {
+    sendeRaum('hallo', dabei ? { n: Rm.name, k: 1, i: G.i, sp: Sp.spiel } : { n: Rm.name });
+  }
+  function wiederVerbunden() {
+    if (istHost()) sendeRaum('da', { i: G.i, sp: Sp.spiel, pa: G.pause ? 1 : 0 });
+    else if (Sp.aktiv) halloSenden(true);
+    else if (Rm.raus) halloSenden();
+  }
+  // Der Gastgeber war kurz weg: Bin ich noch auf dem gleichen Stand?
+  function gastgeberDa(m) {
+    if (istHost()) return;
+    if (Sp.aktiv && m.f === Sp.hostSid) {
+      if (m.sp !== Sp.spiel || +m.i !== G.i || seite !== 'runde' || !!m.pa !== !!G.pause) halloSenden(true);
+    } else if (!Sp.aktiv && Rm.raus) halloSenden();
+  }
+  function zurueckInsSpiel() {
+    if (!Rm.joined) { modiHinweis.textContent = 'Noch keine Verbindung – gleich noch einmal versuchen.'; return; }
+    modiHinweis.textContent = 'Einen Moment …';
+    halloSenden();
+    setTimeout(function () {
+      if (Sp.aktiv || seite !== 'lobby' || !Rm.zurueck) return;
+      Rm.zurueck = false; zeigeLobby();
+      modiHinweis.textContent = 'Es läuft gerade kein Spiel mehr, in das du zurück kannst.';
+    }, 4000);
+  }
+  // Der Gastgeber hat mich am Namen erkannt (anderer Browser oder anderes Gerät): alte Kennung übernehmen
+  async function alteKennung(m) {
+    if (Sp.aktiv || Rm.betritt || seite !== 'lobby' || !sidOk(m.s) || m.s === Rm.sid) return;
+    Rm.betritt = true;
+    if (!await sidSperren(m.s)) { Rm.betritt = false; return; }
+    sidSetzen(m.s);
+    await betreten(Rm.code, false);
+  }
+  // Supabase verbindet sich normalerweise selbst neu. Klappt das 20 s lang nicht, den Kanal frisch öffnen.
+  setInterval(async function () {
+    if (!Rm.aktiv || !Rm.code || Rm.joined || Rm.betritt || navigator.onLine === false) { Rm.getrennt = 0; return; }
+    if (++Rm.getrennt < 4) return;
+    Rm.betritt = true; Rm.getrennt = 0;
+    try {
+      await kanalSchliessen();
+      if (await kanalOeffnen(Rm.code)) wiederVerbunden();
+    } finally { Rm.betritt = false; }
+  }, 5000);
 
   // Der Admin hat den Raum gelöscht: erst prüfen, ob es ihn wirklich nicht mehr gibt (Nachrichten könnten gefälscht sein)
   function raumZuPruefen() {
@@ -1858,11 +2124,16 @@
     clearTimeout(Rm.weg); Rm.weg = null;
     const ch = Rm.ch;
     Rm.ch = null; Rm.joined = false; Rm.leute = [];
-    if (ch && Rm.db) { try { Rm.db.removeChannel(ch); } catch (e) { /* egal */ } }
+    if (!ch || !Rm.db) return Promise.resolve();
+    // Erst abwarten, bis der alte Kanal wirklich weg ist, sonst liefert Supabase beim Öffnen denselben noch einmal
+    try { return Promise.race([Promise.resolve(Rm.db.removeChannel(ch)).catch(function () {}), new Promise(function (ok) { setTimeout(ok, 3000); })]); }
+    catch (e) { return Promise.resolve(); }
   }
 
   // Raum verlassen und wieder mit den lokalen Daten arbeiten
-  function zuLokal() {
+  function zuLokal(merken) {
+    if (merken !== true) ichVergessen();
+    Rm.zurueck = false; Rm.raus = false;
     try { sessionStorage.removeItem('quiz-raum'); } catch (e) { /* egal */ }
     kanalSchliessen();
     rundeStoppen();
@@ -1880,7 +2151,7 @@
     Object.keys(st).forEach(function (k) {
       (st[k] || []).forEach(function (m) {
         const sid = m.sid || k;
-        if (gesehen[sid]) return;
+        if (gesehen[sid] || istRaus(sid)) return;
         gesehen[sid] = true;
         liste.push({ sid: sid, name: String(m.name || '?').slice(0, 20), t: +m.t || 0 });
       });
@@ -1894,7 +2165,10 @@
       const da = function (sid) { return Rm.leute.some(function (p) { return p.sid === sid; }); };
       if (!istHost()) {
         if (da(Sp.hostSid)) { clearTimeout(Rm.weg); Rm.weg = null; }
-        else if (!Rm.weg) Rm.weg = setTimeout(hostWeg, 6000);
+        else if (!Rm.weg) {
+          Rm.weg = setTimeout(hostWeg, 45000);
+          if (seite === 'runde') rundeMeldung.textContent = 'Der Gastgeber ist kurz weg – warte auf ihn …';
+        }
       } else if (Sp.spieler.some(function (p) { return p.sid !== Rm.sid && !G.weg[p.sid] && !da(p.sid); })) {
         if (!Rm.weg) Rm.weg = setTimeout(spielerWeg, 5000);
       }
@@ -1919,7 +2193,7 @@
       case 'b': anwenden(Array.isArray(m.u) ? m.u : [], Array.isArray(m.d) ? m.d : []); break;   // Canvas-Änderung
       case 'start': gastStart(m); break;
       case 'term': if (Sp.aktiv && m.f === Sp.hostSid && m.to === Rm.sid) { G.termFuer[m.i] = String(m.b || ''); if (m.i === G.i && G.ich && !G.begriff) zeigeBegriff(G.termFuer[m.i]); } break;
-      case 'runde': if (Sp.aktiv && m.f === Sp.hostSid && !istHost()) beginneRunde(+m.i, String(m.e || ''), G.termFuer[m.i] || ''); break;
+      case 'runde': if (Sp.aktiv && m.f === Sp.hostSid && !istHost()) { beginneRunde(+m.i, String(m.e || ''), G.termFuer[m.i] || ''); tippZeigen(m.l || ''); } break;
       case 'g': if (istHost()) raten(m.f, m.x, m.i); break;
       case 'c': if (Sp.aktiv && m.f === Sp.hostSid && !istHost()) chatEmpfangen(m); break;
       case 'rEnde':
@@ -1933,24 +2207,41 @@
           G.punkte = (m.p && typeof m.p === 'object') ? m.p : {};
           G.ergebnis = Array.isArray(m.e) ? m.e : [];
           G.zahlZ = +m.z || 0;
+          G.titel = Array.isArray(m.ti) ? m.ti.filter(Boolean) : [];
           zeigeEnde();
         }
         break;
       case 'abbruch':
+        if (Rm.zurueck) { Rm.zurueck = false; Rm.raus = false; if (seite === 'lobby') zeigeLobby(); }
         if (Sp.aktiv && m.f === Sp.hostSid && !istHost()) { rundeStoppen(); Sp.aktiv = false; zeigeSeite('lobby'); modiHinweis.textContent = 'Das Spiel wurde beendet.'; }
         break;
-      case 'weg': if (istHost() && Sp.aktiv) { G.weg[m.f] = true; pruefeSpieler(); if (seite === 'sit') sitStatusSenden(); } break;
+      case 'weg': if (istHost() && Sp.aktiv) { G.weg[m.f] = true; G.absicht[m.f] = Sp.spiel; delete G.nachzug[m.f]; pruefeSpieler(); if (seite === 'sit') sitStatusSenden(); } break;
       case 'astart': gastAuktion(m); break;
       case 'zuf': gastZufall(m); break;
       case 'raumzu': raumZuPruefen(); break;
-      case 'hallo': hostResume(m.f); break;
+      case 'hallo':
+        if (Sp.aktiv && !istHost() && m.f === Sp.hostSid) { beenden(false, 'Der Gastgeber hat das Spiel beendet.'); break; }
+        if (Rm.admin && istRaus(m.f)) { sendeRaum('kick', { to: m.f }); break; }
+        hostResume(m); break;
+      case 'da': gastgeberDa(m); break;
+      case 'kick': rausgeworfen(m); break;
+      case 'emo': if (Sp.aktiv && Sp.spieler.some(function (p) { return p.sid === m.f; })) emoZeigen(+m.k, m.f); break;
+      case 'nah': if (Sp.aktiv && m.f === Sp.hostSid && +m.i === G.i && G.laeuft) nahZeigen(m.x); break;
+      case 'tipp': if (Sp.aktiv && m.f === Sp.hostSid && !istHost() && +m.i === G.i) tippZeigen(m.x || ''); break;
+      case 'pause': case 'weiter': pauseEmpfangen(m); break;
+      case 'du': alteKennung(m); break;
       case 'resume': gastResume(m); break;
       case 'sitstart': gastSit(m); break;
       case 'sitn': case 'sitok': sitHostEmpfang(m); break;
       case 'sits': sitStatusEmpfangen(m); break;
-      case 'vor': if (Sp.aktiv && m.f === Sp.hostSid && !istHost() && m.i === G.i && Array.isArray(m.l)) zeigeVote(m.l, +m.r); break;
+      case 'vor': if (Sp.aktiv && m.f === Sp.hostSid && !istHost() && m.i === G.i && Array.isArray(m.l) && !(m.to && G.vote)) zeigeVote(m.l, +m.r); break;
+      case 'vfertig': if (istHost()) hostFertig(m.f, +m.i, m.d); break;
+      case 'vstand': if (Sp.aktiv && m.f === Sp.hostSid && !istHost() && m.i === G.i) voteStand(m); break;
       case 'vstimme': if (istHost()) hostStimme(m.f, +m.i, +m.id); break;
       case 'vErg': if (Sp.aktiv && m.f === Sp.hostSid && !istHost() && m.i === G.i) zeigeVoteErgebnis(m); break;
+      case 'bw': if (istHost()) hostWahl(m.f, m.id); break;
+      case 'bws': if (A.aktiv && A.vor && m.f === Sp.hostSid && !istHost()) { A.wahlStand = { n: +m.n || 0, von: +m.von || 0 }; aukZeigen(); } break;
+      case 'bwe': if (A.aktiv && A.vor && m.f === Sp.hostSid && !istHost()) ehren(m.g, m.n); break;
       case 'bid': if (istHost()) gebot(m.f, +m.k, +m.v); break;
       case 'ab': aukUpdate(m); break;
       case 'az': aukZuschlagEmpfangen(m); break;
@@ -1969,7 +2260,14 @@
     laeuft: false, ended: false, endAt: 0, timer: null, vorlauf: null, weiter: null,
     versuche: {}, meine: 0, punkte: {}, weg: {}, ergebnis: [], falsch: [], blattOffen: null,
     richtig: {}, reihe: 0, ichRichtig: false, rundePunkte: {}, bildGesichert: -1, zahlZ: 0,
-    vorschl: [], meineN: new Set(), voteH: null, vote: null, voteT: null, voteC: null, endeTerm: ''
+    vorschl: [], meineN: new Set(), voteH: null, vote: null, voteT: null, voteC: null, endeTerm: '',
+    nachzug: {},         // sid -> kommt mit der nächsten Runde zurück
+    absicht: {},         // sid -> Spiel, das diese Person selbst verlassen hat
+    nah: {}, tipp: '', tickS: 0,
+    stat: {}, titel: [],      // Zähler für die Titel am Ende (nur beim Gastgeber)
+    pause: null,         // { rest } = angehalten, rest = übrige Zeit der Runde in ms (0 = zwischen zwei Runden)
+    pauseWunsch: '',     // Spiel, in dem der Gastgeber nach der Runde pausieren will
+    warteT: null         // Gastgeber wartet, bis wieder jemand da ist
   };
   function istHost() { return Sp.aktiv && Sp.hostSid === Rm.sid; }
   function nameVon(sid) {
@@ -1987,6 +2285,7 @@
   const mitteEl = $('mitte'), chatEl = $('chat'), zeichnenEl = $('zeichnen'), popLayer = $('popLayer');
   const ratenFeld = $('ratenFeld'), btnRaten = $('btnRaten'), btnBeenden = $('btnBeenden'), begriffBox = $('begriffBox');
   const vorlaufEl = $('vorlauf'), vlInfo = $('vlInfo'), vlZahl = $('vlZahl'), vlBegriff = $('vlBegriff'), vlFrage = $('vlFrage');
+  const pauseLayer = $('pauseLayer'), btnPause = $('btnPause'), btnWeiter = $('btnWeiter');
 
   function zeitText(s) {
     return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
@@ -2042,7 +2341,7 @@
     Sp.aktiv = true; Sp.hostSid = Rm.sid; Sp.spieler = spieler; Sp.spiel = uid();
     G.bildGesichert = -1; G.zahlZ = 0;
     G.runden = runden; G.terms = pool.slice(0, runden.length);
-    G.i = 0; G.ergebnis = []; G.weg = {}; G.termFuer = {};
+    G.i = 0; G.ergebnis = []; G.weg = {}; G.termFuer = {}; G.stat = {}; G.titel = [];
     G.punkte = {};
     spieler.forEach(function (p) { G.punkte[p.sid] = 0; });
     // Die Begriffe verlassen den Gastgeber erst, wenn jemand in einer Runde dran ist.
@@ -2056,6 +2355,7 @@
     if (!m.ps.some(function (p) { return p && p.sid === Rm.sid; })) return;   // nicht für mich
     if (istHost()) return;
     rundeStoppen();
+    Rm.zurueck = false; Rm.raus = false;
     Sp.aktiv = true; Sp.hostSid = m.f; Sp.spiel = String(m.sp || '').slice(0, 30);
     G.bildGesichert = -1; G.zahlZ = 0;
     Sp.spieler = m.ps.slice(0, MAX_SPIELER).map(function (p) { return { sid: String(p.sid), name: String(p.name || '?').slice(0, 20) }; });
@@ -2068,34 +2368,100 @@
     vorlaufEl.hidden = false;
   }
 
+  // Gastgeber: Außer mir ist niemand mehr da -> eine Minute auf Rückkehrer warten statt sofort zu beenden
+  function aufRueckkehrWarten() {
+    rundeStoppen();
+    if (Sp.spieler.every(function (p) { return !G.weg[p.sid] || G.absicht[p.sid] === Sp.spiel; })) {
+      beenden(true, 'Zu wenige Spieler – das Spiel wurde beendet.');
+      return;
+    }
+    const bis = performance.now() + WARTE_RUECKKEHR;
+    vlInfo.textContent = 'Alle anderen sind weg. Warte auf Rückkehrer …';
+    vlBegriff.hidden = true; vlFrage.hidden = true;
+    vorlaufEl.hidden = false;
+    const zeige = function () {
+      const rest = Math.max(0, Math.ceil((bis - performance.now()) / 1000));
+      vlZahl.textContent = rest;
+      if (!rest) beenden(true, 'Zu wenige Spieler – das Spiel wurde beendet.');
+    };
+    G.warteT = setInterval(zeige, 500);
+    zeige();
+  }
+
+  /* ----- Spielstand des Gastgebers: überlebt Neuladen und Browser schließen ----- */
+  const STAND_KEY = 'quiz-host-stand-v1', STAND_MS = 15 * 60 * 1000;
+  // i = Runde, mit der es nach dem Neuladen weitergeht. Punkte einer abgebrochenen Runde zählen nicht (sie beginnt neu).
+  function standMerken(i) {
+    if (!istHost()) return;
+    try {
+      localStorage.setItem(STAND_KEY, JSON.stringify({ t: Date.now(), raum: Rm.code, sid: Rm.sid, spieler: Sp.spieler, spiel: Sp.spiel,
+        runden: G.runden, terms: G.terms, i: i, punkte: G.punkte, ergebnis: G.ergebnis, absicht: G.absicht, stat: G.stat }));
+    } catch (e) { /* dann eben ohne */ }
+  }
+  function standVergessen() { try { localStorage.removeItem(STAND_KEY); } catch (e) { /* egal */ } }
+  function standFortsetzen() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(STAND_KEY) || 'null'); } catch (e) { /* egal */ }
+    if (!s || s.raum !== Rm.code || s.sid !== Rm.sid) return false;
+    if (Date.now() - (+s.t || 0) > STAND_MS || !Array.isArray(s.spieler) || !Array.isArray(s.runden) || !Array.isArray(s.terms)) { standVergessen(); return false; }
+    rundeStoppen();
+    Sp.aktiv = true; Sp.hostSid = Rm.sid; Sp.spieler = s.spieler; Sp.spiel = s.spiel;
+    G.runden = s.runden; G.terms = s.terms; G.i = +s.i || 0; G.punkte = s.punkte || {}; G.ergebnis = s.ergebnis || [];
+    G.absicht = s.absicht || {}; G.stat = s.stat || {}; G.weg = {}; G.nachzug = {}; G.termFuer = {}; G.bildGesichert = -1;
+    G.zahlZ = G.runden.filter(function (r) { return r.modus === 'zeichnen'; }).length;
+    const fertig = G.i >= G.runden.length;
+    if (fertig) G.titel = titelBerechnen();
+    Sp.spieler.forEach(function (p) {
+      if (p.sid === Rm.sid) return;
+      if (G.absicht[p.sid] === Sp.spiel) { G.weg[p.sid] = true; return; }
+      const basis = { to: p.sid, ps: Sp.spieler, sp: Sp.spiel, p: G.punkte, i: G.i };
+      sendeRaum('resume', Object.assign(basis, fertig ? { ph: 'ende', e: G.ergebnis, z: G.zahlZ, ti: G.titel } : { ph: 'runde', plan: G.runden, h: 1 }));
+    });
+    if (fertig) { zeigeEnde(); return true; }
+    zeigeSeite('runde');
+    rangZeigen();
+    vlInfo.textContent = 'Das Spiel geht gleich weiter …';
+    vlBegriff.hidden = true; vlFrage.hidden = true; vlZahl.textContent = '';
+    vorlaufEl.hidden = false;
+    G.weiter = setTimeout(function () { G.weiter = null; if (istHost()) hostRunde(); }, 3000);
+    return true;
+  }
+
   // Gastgeber: Wer erklärt in Runde i? Reihum, wer weg ist, wird übersprungen.
   function hostRunde() {
     const i = G.i;
     Object.keys(G.nachzug || {}).forEach(function (sid) { delete G.weg[sid]; });
     G.nachzug = {};
     const aktive = Sp.spieler.filter(function (p) { return !G.weg[p.sid]; });
-    if (aktive.length < 2) { beenden(true, 'Zu wenige Spieler – das Spiel wurde beendet.'); return; }
+    if (aktive.length < 2) { aufRueckkehrWarten(); return; }
+    if (!Rm.weg && aktive.some(function (p) { return !Rm.leute.some(function (l) { return l.sid === p.sid; }); })) Rm.weg = setTimeout(spielerWeg, 5000);
     let e = null;
     for (let n = 0; n < Sp.spieler.length && !e; n++) {
       const p = Sp.spieler[(i + n) % Sp.spieler.length];
       if (!G.weg[p.sid]) e = p;
     }
+    standMerken(i);
     const term = G.terms[i];
     if (e.sid !== Rm.sid) sendeRaum('term', { i: i, to: e.sid, b: term });
-    sendeRaum('runde', { i: i, e: e.sid });
+    const R = G.runden[i], muster = R && R.modus === 'zeichnen' && !R.sit ? strichMuster(term, -1) : '';
+    sendeRaum('runde', { i: i, e: e.sid, l: muster });
     beginneRunde(i, e.sid, e.sid === Rm.sid ? term : '');
+    tippZeigen(muster);
   }
 
   function rundeStoppen() {
     clearInterval(G.timer); G.timer = null;
     clearInterval(G.vorlauf); G.vorlauf = null;
     clearTimeout(G.weiter); G.weiter = null;
+    clearInterval(G.warteT); G.warteT = null;
+    G.pause = null; pauseLayer.hidden = true;
     clearTimeout(G.voteT); G.voteT = null; clearInterval(G.voteC); G.voteC = null; G.voteH = null; G.vote = null;
     voteLayer.hidden = true;
     G.laeuft = false;
     vorlaufEl.hidden = true;
     stift.down = false;
     clearTimeout(Z.tm); Z.tm = null; Z.cur = null; Z.vor = null; Z.pend = [];
+    filmStoppen(); emoAuf(false);
     beendenZuruecksetzen();
   }
 
@@ -2123,6 +2489,25 @@
 
   function ratenListeZeigen() {
     ratenListeEl.innerHTML = '';
+    if (G.tipp) {
+      // Ein Strich je Buchstabe, Leerzeichen als Lücke
+      const s = document.createElement('div');
+      s.className = 'striche';
+      G.tipp.split(' ').filter(Boolean).forEach(function (wort) {
+        const w = document.createElement('div');
+        Array.from(wort).forEach(function (c) {
+          const b = document.createElement('i');
+          if (c === '_' || BUCHSTABE.test(c)) b.className = 's';
+          b.textContent = c === '_' ? '' : c;
+          w.appendChild(b);
+        });
+        s.appendChild(w);
+      });
+      const n = document.createElement('small');
+      n.textContent = '(' + Array.from(G.tipp).filter(function (c) { return c === '_' || BUCHSTABE.test(c); }).length + ')';
+      s.appendChild(n);
+      ratenListeEl.appendChild(s);
+    }
     if (!G.falsch.length) {
       const s = document.createElement('span');
       s.className = 'leerhinweis';
@@ -2147,6 +2532,7 @@
     G.begriff = G.ich ? term : '';
     G.versuche = {}; G.meine = 0; G.ended = false; G.falsch = [];
     G.richtig = {}; G.reihe = 0; G.ichRichtig = false; G.rundePunkte = {};
+    G.nah = {}; G.tipp = ''; G.tippAuf = false; G.tickS = 0;
     G.vorschl = []; G.meineN = new Set(); G.voteH = null; G.vote = null; G.endeTerm = '';
     const zeichnet = R.modus === 'zeichnen';
     const modus = MODI.find(function (m) { return m.id === R.modus; }) || MODI[0];
@@ -2190,6 +2576,7 @@
     vlBegriff.hidden = !G.ich;
     vlFrage.hidden = G.ich;
     vorlaufEl.hidden = false;
+    if (G.ich) ton('dran');
     let n = 3;
     function zeige() {
       vlZahl.textContent = n;
@@ -2214,13 +2601,73 @@
     ratenAnzeige();
     if (!G.ich) { try { ratenFeld.focus(); } catch (e) { /* egal */ } }
     tick();
+    pruefeSpieler();       // ist im Vorlauf jemand verschwunden?
   }
 
   function tick() {
     const rest = Math.max(0, Math.ceil((G.endAt - performance.now()) / 1000));
     zeitAnzeigen(rest);
+    if (rest > 0 && rest <= 5 && rest !== G.tickS) { G.tickS = rest; ton('tick'); }
+    tippPruefen();
     if (rest <= 0 && istHost()) rundeEnde('zeit');
   }
+
+  /* ----- Pause (nur der Gastgeber = Admin) ----- */
+  function pauseKnopf() {
+    const an = G.pauseWunsch === Sp.spiel;
+    btnPause.hidden = !istHost();
+    btnPause.textContent = an ? '❚❚ gleich' : '❚❚';
+    drawRough(btnPause);
+  }
+  function pauseAn(rest) {
+    if (G.laeuft) stiftHoch();                 // angefangenen Strich sauber beenden
+    clearInterval(G.timer); G.timer = null;
+    if (G.vorlauf) { clearInterval(G.vorlauf); G.vorlauf = null; vorlaufEl.hidden = true; }     // mein Vorlauf hinkt etwas nach
+    G.laeuft = false;
+    G.pause = { rest: rest };
+    $('pauseInfo').textContent = istHost() ? 'Alle warten, bis du weitermachst.' : 'Der Admin hat das Spiel angehalten.';
+    btnWeiter.hidden = !istHost();
+    pauseLayer.hidden = false;
+    drawRough(btnWeiter);
+  }
+  function pauseAus(rest) {
+    G.pause = null;
+    pauseLayer.hidden = true;
+    if (rest <= 0) return;                     // zwischen zwei Runden: die nächste startet der Gastgeber
+    G.laeuft = true;
+    G.endAt = performance.now() + rest;
+    clearInterval(G.timer); G.timer = setInterval(tick, 100);
+    ratenAnzeige();
+    tick();
+  }
+  function pauseDruecken() {
+    if (!istHost() || G.pause) return;
+    if (G.laeuft) {
+      const rest = Math.round(G.endAt - performance.now());
+      if (rest <= 0) return;
+      pauseAn(rest);
+      sendeRaum('pause', { i: G.i, r: rest });
+    } else {                                   // Runde ist gerade vorbei: vor der nächsten anhalten
+      G.pauseWunsch = G.pauseWunsch === Sp.spiel ? '' : Sp.spiel;
+      pauseKnopf();
+    }
+  }
+  function weiterDruecken() {
+    if (!istHost() || !G.pause) return;
+    const rest = G.pause.rest;
+    sendeRaum('weiter', { i: G.i, r: rest });
+    pauseAus(rest);
+    if (rest > 0) pruefeSpieler();             // ist in der Pause jemand gegangen?
+    else naechste();
+  }
+  function pauseEmpfangen(m) {
+    if (!Sp.aktiv || istHost() || m.f !== Sp.hostSid || +m.i !== G.i || seite !== 'runde') return;
+    const rest = klemme(+m.r || 0, 0, 3600000);
+    if (m.t === 'pause') { if (rest <= 0 || G.laeuft || G.vorlauf || G.pause) pauseAn(rest); }
+    else if (G.pause) pauseAus(G.pause.rest > 0 ? rest : 0);
+  }
+  btnPause.addEventListener('click', pauseDruecken);
+  btnWeiter.addEventListener('click', weiterDruecken);
 
   /* ----- Raten ----- */
   function rateAbsenden() {
@@ -2236,6 +2683,196 @@
     try { ratenFeld.focus(); } catch (e) { /* egal */ }
   }
 
+  // true bei ein, zwei Tippfehlern (vertauschte, fehlende, falsche Buchstaben), aber nicht beim richtigen Wort
+  function knappDran(x, wort) {
+    const a = norm(x), b = norm(wort);
+    const max = b.length >= 9 ? 2 : b.length >= 5 ? 1 : 0;
+    if (!max || a === b || Math.abs(a.length - b.length) > max) return false;
+    const d = [];
+    for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) d[i][j] = i ? 0 : j; }
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length] <= max;
+  }
+  function nahZeigen(x) {
+    rundeMeldung.textContent = '„' + String(x || '').slice(0, 40) + '“ ist knapp dran! Schau auf die Schreibweise.';
+    ton('nah');
+  }
+
+  /* ----- Begriff als Striche ab Rundenbeginn, nach der halben Zeit mit einem Buchstaben (nur beim Zeichnen) ----- */
+  const BUCHSTABE = /[\p{L}\p{N}]/u;
+  function strichMuster(term, auf) {
+    return Array.from(String(term || '').trim().replace(/\s+/g, ' ')).map(function (c, k) { return BUCHSTABE.test(c) && k !== auf ? '_' : c; }).join('');
+  }
+  function tippPruefen() {
+    const R = G.runden[G.i];
+    if (!istHost() || G.tippAuf || !G.laeuft || !R || R.sit || R.modus !== 'zeichnen') return;
+    if (G.endAt - performance.now() > R.zeit * 500) return;
+    G.tippAuf = true;
+    const stellen = [];
+    Array.from(String(G.terms[G.i] || '').trim().replace(/\s+/g, ' ')).forEach(function (c, k) { if (BUCHSTABE.test(c)) stellen.push(k); });
+    if (stellen.length <= 3) return;
+    const t = strichMuster(G.terms[G.i], stellen[Math.floor(Math.random() * stellen.length)]);
+    sendeRaum('tipp', { i: G.i, x: t });
+    tippZeigen(t);
+  }
+  function tippZeigen(t) { G.tipp = String(t).slice(0, 200); ratenListeZeigen(); }
+
+  /* ----- Töne (kurz und leise, im Browser erzeugt, keine Dateien) ----- */
+  const TON_KEY = 'quiz-ton-v1';
+  let tonAn = true, tonCtx = null;
+  try { tonAn = localStorage.getItem(TON_KEY) !== 'aus'; } catch (e) { /* egal */ }
+  // Browser erlauben Ton erst nach dem ersten Tippen
+  function tonWecken() {
+    try {
+      if (!tonCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; tonCtx = new AC(); }
+      if (tonCtx.state !== 'running') tonCtx.resume().catch(function () {});
+    } catch (e) { /* ohne Ton */ }
+  }
+  ['pointerup', 'keydown'].forEach(function (t) { document.addEventListener(t, tonWecken, true); });
+  const TOENE = {      // [Tonhöhe in Hz, Start in s, Dauer in s]
+    richtig: [[660, 0, .12], [880, .11, .22]],
+    andere: [[520, 0, .1]],
+    nah: [[440, 0, .1], [440, .14, .1]],
+    dran: [[523, 0, .12], [659, .12, .12], [784, .24, .22]],
+    tick: [[1000, 0, .04]],
+    ende: [[392, 0, .16], [294, .16, .28]]
+  };
+  function ton(art) {
+    if (!tonAn || !tonCtx || tonCtx.state !== 'running') return;
+    try {
+      TOENE[art].forEach(function (n) {
+        const o = tonCtx.createOscillator(), g = tonCtx.createGain(), t = tonCtx.currentTime + n[1];
+        o.type = 'triangle'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.12, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + n[2]);
+        o.connect(g); g.connect(tonCtx.destination);
+        o.start(t); o.stop(t + n[2] + 0.02);
+      });
+    } catch (e) { /* ohne Ton */ }
+  }
+  function tonKnopf() {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.style.cssText = 'font:inherit;font-size:12px;cursor:pointer';
+    b.textContent = tonAn ? '♪ an' : '♪ aus';
+    b.setAttribute('aria-label', tonAn ? 'Ton ausschalten' : 'Ton einschalten');
+    b.addEventListener('click', function () {
+      tonAn = !tonAn;
+      try { localStorage.setItem(TON_KEY, tonAn ? 'an' : 'aus'); } catch (e) { /* egal */ }
+      rangZeigen();
+      ton('andere');
+    });
+    return b;
+  }
+
+  /* ----- Reaktionen: normale Emojis und eigene im Stil des Spiels ----- */
+  const EMOS = [
+    { n: 'Lachen', t: '😂' }, { n: 'Applaus', t: '👏' }, { n: 'Daumen hoch', t: '👍' }, { n: 'Staunen', t: '😮' }, { n: 'Grübeln', t: '🤔' }, { n: 'Heulen', t: '😭' },
+    { n: "Ratte lacht", svg: '<path d="M11 18C4 17 4 6 12 6C17 6 19 10 18 13" fill="#e8b7a8"/><path d="M37 18C44 17 45 7 36 6C31 6 29 10 30 13" fill="#e8b7a8"/><path d="M24 11C35 11 40 19 38 28C36 37 30 43 24 43C18 43 12 37 10 28C8 19 13 11 24 11Z" fill="#cdbfa6"/><path d="M15 23q3-4 6 0M27 23q3-4 6 0"/><path d="M17 32q7 9 14 0z" fill="#a8613a"/><path d="M22 33v3h4v-3" fill="#fffaf0" stroke-width="1.6"/><ellipse cx="24" cy="28" rx="2.4" ry="1.8" fill="currentColor"/><path d="M12 30l-8-2M12 33l-8 2M36 30l8-2M36 33l8 2" stroke-width="1.6"/>' },
+    { n: "Jubel", svg: '<circle cx="24" cy="14" r="7.500" fill="#fffaf0"/><path d="M21 13v.5M27 13v.5M20.500 16.500q3.500 3.500 7 0"/><path d="M24 22L23.500 34M24 26L11 14M24 26L38 13M23.500 34L16 44M23.500 34L32 44"/><path d="M6 24l3-2M8 6l2 3M41 24l-3-2M40 4l-2 3" stroke="#d4a21f"/>' },
+    { n: "Gefällt mir", svg: '<path d="M24 42C10 32 4 24 7 15C10 7 20 7 24 16C29 6 39 8 41 16C43 25 36 33 24 42Z" fill="#b65c6b"/><path d="M13 19q1-5 5-5" stroke="#fffaf0"/>' },
+    { n: "Ich hab’s", svg: '<path d="M18 33C17 28 11 26 11 18C11 11 17 6 24 6C31 6 37 11 37 18C37 26 31 28 30 33Z" fill="#f0cc5a"/><path d="M18.500 37h11M20 41h8"/><path d="M21 32l-2-11 5 3 5-3-2 11" stroke-width="1.7"/><path d="M4 18h3M41 18h3M8 5l2 2M40 5l-2 2" stroke="#d4a21f"/>' },
+    { n: "Hä?", svg: '<path d="M14 16C14 8 20 5 25 5.500C32 6 36 11 34 17C32 23 25 23 25 31" stroke="#4a3d2f" stroke-width="8.500"/><path d="M14 16C14 8 20 5 25 5.500C32 6 36 11 34 17C32 23 25 23 25 31" stroke="#6fa0c4" stroke-width="4.200"/><circle cx="24.500" cy="41" r="3.600" fill="#6fa0c4"/>' },
+    { n: "Meisterwerk", svg: '<path d="M16 9L24 3L32 9"/><path d="M5 10L43 9L44 40L4 41Z" fill="#d4a21f"/><path d="M10 15L38 14.500L38.500 35L9.500 35.500Z" fill="#fffaf0"/><path d="M12 33L20 23L26 30L30 26L36 33Z" fill="#6f8a4f" stroke-width="1.8"/><circle cx="31" cy="20" r="2.600" fill="#a8613a" stroke-width="1.600"/>' },
+    { n: "Heiß", svg: '<path d="M24 44C13 44 8 36 10 27C11 21 15 19 16 12C20 14 21 18 21 21C25 17 26 10 24 4C32 8 39 18 39 29C39 38 33 44 24 44Z" fill="#d9682f"/><path d="M24 43C18 43 15 38 17 33C19 30 21 29 22 25C27 28 32 33 31 38C30 41 28 43 24 43Z" fill="#f0cc5a" stroke-width="1.8"/>' },
+    { n: "Ich kann nicht mehr", svg: '<path d="M24 5C36 5 42 13 41 22C40.500 28 37 30 35 32L35 40L14 40L13.500 32C10 30 7 27 7 21C7 12 13 5 24 5Z" fill="#fffaf0"/><path d="M13 17l7 7M20 17l-7 7M28 17l7 7M35 17l-7 7"/><path d="M24 26l-2 4h4z" fill="currentColor" stroke-width="1.5"/><path d="M20 35v5M24.500 35v5M29 35v5" stroke-width="1.8"/>' },
+    { n: "So ein Mist", svg: '<path d="M9 42C2 41 3 32 10 31C7 25 12 21 17 21C15 14 23 13 25 5C32 9 34 15 31 20C37 21 40 26 37 31C45 32 46 41 39 42Z" fill="#a8764a"/><circle cx="18" cy="28" r="3.200" fill="#fffaf0" stroke-width="1.700"/><circle cx="30" cy="28" r="3.200" fill="#fffaf0" stroke-width="1.700"/><path d="M18.500 28v.4M29.500 28v.4"/><path d="M18 35q6 5 12 0"/>' },
+    { n: "Das dauert …", svg: '<path d="M5 41C12 42 30 42 37 41C43 40 44 32 43 25C42.500 21 37 21 37 26C37 31 35 34 30 34L12 35C8 36 5 38 5 41Z" fill="#dcc48c"/><path d="M39 22L36 14M42 22L45 14"/><path d="M20 36C10 36 6 29 8 22C10 14 20 11 27 16C34 21 32 32 25 35C23 36 22 36 20 36Z" fill="#b65c6b"/><path d="M20 31C13 30 12 22 18 20C24 18 28 24 24 27C21 29 18 26 20 24" stroke-width="2"/>' },
+    { n: "Ich seh das", svg: '<path d="M13 12C19 12 22 18 22 25C22 32 18 38 13 38C7 38 4 32 4 25C4 18 7 12 13 12Z" fill="#fffaf0"/><path d="M35 12C41 12 44 18 44 25C44 32 41 38 35 38C29 38 26 32 26 25C26 18 29 12 35 12Z" fill="#fffaf0"/><circle cx="16.500" cy="27" r="4" fill="currentColor"/><circle cx="38.500" cy="27" r="4" fill="currentColor"/><path d="M5 7q7-4 14 0M29 5q7-2 13 3"/>' },
+    { n: "Trostkeks", svg: '<path d="M25 5C24 10 28 13 32 12C32 17 37 19 42 18C45 32 36 43 24 43C12 43 5 34 5 24C5 13 14 5 25 5Z" fill="#d9a860"/><path d="M15 17v.5M24 21v.5M14 28v.5M33 26v.5M23 34v.5M31 36v.5" stroke-width="5"/><path d="M38 9v.3M42 12v.3" stroke-width="2.600"/>' }
+  ];
+  const emoLayer = $('emoLayer'), emoWahl = $('emoWahl'), btnEmo = $('btnEmo');
+  const EMO_RUNDE = 12;      // höchstens so viele Reaktionen pro Person und Runde (Monatsmenge bei Supabase Free: 2 Mio. Nachrichten)
+  let emoFrei = 0, emoZahl = 0, emoIn = '';
+  function emoBild(k) {
+    const s = document.createElement('span');
+    s.className = 'bild';
+    if (EMOS[k].t) s.textContent = EMOS[k].t;
+    else s.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + EMOS[k].svg + '</svg>';
+    return s;
+  }
+  // Jede Reaktion geht an alle: Je mehr Leute, desto länger die Pause (zusammen höchstens ca. 25 Nachrichten/s, Supabase Free: 100/s)
+  function emoPause() { const n = Sp.spieler.length; return klemme(n * n * 40, 5000, 20000); }
+  function emoZeigen(k, sid) {
+    if (!EMOS[k] || seite !== 'runde') return;
+    const d = document.createElement('div');
+    d.className = 'emo';
+    d.style.left = (6 + Math.random() * 70) + '%';
+    d.appendChild(emoBild(k));
+    const n = document.createElement('small');
+    n.textContent = nameVon(sid);
+    d.appendChild(n);
+    emoLayer.appendChild(d);
+    while (emoLayer.children.length > 5) emoLayer.removeChild(emoLayer.firstChild);
+    setTimeout(function () { d.remove(); }, 2600);
+    if (istHost()) statVon(sid).emo++;
+  }
+  function emoSenden(k) {
+    if (!Sp.aktiv || seite !== 'runde' || performance.now() < emoFrei) return;
+    const wo = Sp.spiel + '-' + G.i;
+    if (emoIn !== wo) { emoIn = wo; emoZahl = 0; }
+    if (emoZahl >= EMO_RUNDE) { rundeMeldung.textContent = 'Das waren genug Reaktionen für diese Runde.'; emoAuf(false); return; }
+    emoZahl++;
+    const p = emoPause();
+    emoFrei = performance.now() + p;
+    emoWahl.classList.add('warte');
+    setTimeout(function () { emoWahl.classList.remove('warte'); }, p);
+    sendeRaum('emo', { k: k });
+    emoZeigen(k, Rm.sid);
+  }
+  function emoAuf(an) { emoWahl.hidden = !an; btnEmo.setAttribute('aria-expanded', String(!!an)); }
+  EMOS.forEach(function (e, k) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.title = e.n; b.setAttribute('aria-label', e.n);
+    b.appendChild(emoBild(k));
+    b.addEventListener('click', function () { emoSenden(k); });
+    emoWahl.appendChild(b);
+  });
+  btnEmo.addEventListener('click', function () { emoAuf(emoWahl.hidden); });
+  document.addEventListener('pointerdown', function (e) { if (!emoWahl.hidden && !emoWahl.contains(e.target) && !btnEmo.contains(e.target)) emoAuf(false); });
+
+  /* ----- Titel am Ende: nur Ehre, keine Punkte (Punkte sind in der Auktion Geld) ----- */
+  function statVon(sid) {
+    return G.stat[sid] || (G.stat[sid] = { ok: 0, falsch: 0, nah: 0, zeit: 0, emo: 0, bilder: 0, quote: 0, kunst: 0 });
+  }
+  function titelBerechnen() {
+    const da = Sp.spieler.filter(function (p) { return G.stat[p.sid]; });
+    const mal = function (n) { return n + '-mal'; };
+    const arten = [      // [Titel, Wert (höchster gewinnt, 0 = niemand), Begründung]
+      ['Picasso des Abends', function (s) { return s.bilder && s.quote ? s.quote / s.bilder : 0; }, function (s) { return Math.round(100 * s.quote / s.bilder) + ' % haben die Zeichnungen erkannt'; }],
+      ['Blitzmerker', function (s) { return s.zeit ? 1e6 / s.zeit : 0; }, function (s) { return 'schnellste Antwort nach ' + (s.zeit / 1000).toFixed(1).replace('.', ',') + ' Sekunden'; }],
+      ['Spürnase', function (s) { return s.ok; }, function (s) { return mal(s.ok) + ' richtig geraten'; }],
+      ['Moderne Kunst', function (s) { return s.kunst; }, function (s) { return s.kunst === 1 ? 'ein Werk, das niemand verstanden hat' : s.kunst + ' Werke, die niemand verstanden hat'; }],
+      ['Knapp daneben', function (s) { return s.nah; }, function (s) { return mal(s.nah) + ' fast richtig geschrieben'; }],
+      ['Stimmungskanone', function (s) { return s.emo >= 3 ? s.emo : 0; }, function (s) { return mal(s.emo) + ' reagiert'; }],
+      ['Niemals aufgeben', function (s) { return s.falsch >= 3 ? s.falsch : 0; }, function (s) { return mal(s.falsch) + ' daneben und trotzdem weiter'; }]
+    ];
+    const hat = {}, liste = [];
+    arten.forEach(function (a) {      // höchstens ein Titel pro Person, damit möglichst viele einen bekommen
+      let best = null, w = 0;
+      da.forEach(function (p) { const x = hat[p.sid] ? 0 : a[1](G.stat[p.sid]); if (x > w) { w = x; best = p; } });
+      if (best) { hat[best.sid] = true; liste.push({ n: best.name, t: a[0], x: a[2](G.stat[best.sid]) }); }
+    });
+    return liste;
+  }
+  function titelZeigen() {
+    const el = $('endeTitel');
+    el.innerHTML = '';
+    G.titel.slice(0, 10).forEach(function (t) {
+      const li = document.createElement('li'), b = document.createElement('b'), x = document.createElement('small');
+      b.textContent = String(t.t || '').slice(0, 40) + ': ';
+      x.textContent = String(t.x || '').slice(0, 80);
+      li.appendChild(b); li.appendChild(document.createTextNode(String(t.n || '').slice(0, 20))); li.appendChild(x);
+      el.appendChild(li);
+    });
+    el.hidden = !G.titel.length;
+  }
+
   // nur der Gastgeber prüft die Versuche
   function raten(sid, x, i) {
     if (!istHost() || !G.laeuft || i !== G.i) return;
@@ -2246,9 +2883,23 @@
     if (!x) return;
     const n = G.versuche[sid] || 0;
     if (R.versuche !== null && n >= R.versuche) return;
+    if (!R.sit && (G.nah[sid] || 0) < NAH_FREI && knappDran(x, G.terms[G.i])) {
+      // Tippfehler: kostet nichts, und nur diese Person erfährt es
+      G.nah[sid] = (G.nah[sid] || 0) + 1;
+      statVon(sid).nah++;
+      if (sid === Rm.sid) nahZeigen(x);
+      else sendeRaum('nah', { to: sid, i: G.i, x: x });
+      return;
+    }
     G.versuche[sid] = n + 1;
     const ok = R.sit ? aehnlich(x, G.terms[G.i]) : norm(x) === norm(G.terms[G.i]);
     if (R.sit && !ok) G.vorschl.push({ sid: sid, x: x });
+    const st = statVon(sid);
+    if (ok) {
+      const ms = Math.max(100, R.zeit * 1000 - (G.endAt - performance.now()));
+      st.ok++;
+      if (!st.zeit || ms < st.zeit) st.zeit = ms;
+    } else st.falsch++;
     let pt = 0;
     if (ok) {
       pt = R.sit ? P_SIT : punkteFuerRang(G.reihe);
@@ -2297,9 +2948,10 @@
     const R = G.runden[G.i];
     if (m.s === Rm.sid) {
       G.meine = +m.v || G.meine + 1;
-      if (m.ok) { G.ichRichtig = true; rundeMeldung.textContent = 'Richtig! +' + (+m.pt || 0) + ' Punkte'; }
+      if (m.ok) { G.ichRichtig = true; ton('richtig'); rundeMeldung.textContent = 'Richtig! +' + (+m.pt || 0) + ' Punkte'; }
       ratenAnzeige();
     }
+    if (m.ok && m.s !== Rm.sid) ton('andere');
     if (m.ok && m.pt && !istHost()) G.punkte[m.s] = (G.punkte[m.s] || 0) + (+m.pt || 0);
     rangZeigen();
     if (m.h) { if (x) popWort(x, 'sit', 2000); return; }       // Situationen: Vorschlag 2 s für alle, anonym, nicht im Chat
@@ -2343,16 +2995,27 @@
   function rundeEnde(grund) {
     if (!istHost() || !G.laeuft) return;
     const term = G.terms[G.i];
+    const rater = Sp.spieler.filter(function (p) { return p.sid !== G.erkl && (!G.weg[p.sid] || G.richtig[p.sid]); }).length;
+    if (G.runden[G.i].modus === 'zeichnen' && rater && !G.weg[G.erkl]) {
+      const st = statVon(G.erkl);
+      st.bilder++; st.quote += Math.min(1, G.reihe / rater);
+      if (!G.reihe && grund !== 'weg') st.kunst++;
+    }
+    const versuche = Object.keys(G.versuche).reduce(function (a, k) { return a + (+G.versuche[k] || 0); }, 0);
+    let pErkl = versuche * P_ERKL_VERSUCH;
+    for (let k = 0; k < G.reihe; k++) pErkl += Math.max(1, Math.round(P_ERKL_OK * Math.pow(P_FAKTOR, k)));
+    pErkl = Math.max(P_ERKL_NICHT, pErkl);
     Sp.spieler.forEach(function (p) {
       if (G.weg[p.sid] || G.richtig[p.sid]) return;     // wer richtig lag, hat seine Punkte schon
       const pt = G.runden[G.i].sit
-        ? (p.sid === G.erkl ? Math.ceil(Object.keys(G.versuche || {}).reduce(function (a, k) { return a + (+G.versuche[k] || 0); }, 0) / 2) : 0)
-        : (p.sid === G.erkl ? (G.reihe > 0 ? P_ERKL_OK : P_ERKL_NICHT) : P_NICHT);
+        ? (p.sid === G.erkl ? Math.ceil(versuche / 2) : 0)
+        : (p.sid === G.erkl ? pErkl : P_NICHT);
       G.rundePunkte[p.sid] = pt;
       G.punkte[p.sid] = (G.punkte[p.sid] || 0) + pt;
     });
     G.ergebnis.push({ m: G.runden[G.i].name, b: term, e: G.erkl, n: G.reihe, ok: G.reihe > 0 });
     sendeRaum('rEnde', { i: G.i, g: grund, b: term, p: G.punkte, pr: G.rundePunkte });
+    standMerken(G.i + 1);
     zeigeRundeEnde(grund, term, G.rundePunkte);
     if (G.runden[G.i].sit) voteStart();      // Situationen: erst Abstimmung, dann weiter
     else G.weiter = setTimeout(naechste, 4500);
@@ -2363,11 +3026,13 @@
     clearInterval(G.vorlauf); G.vorlauf = null;
     vorlaufEl.hidden = true;
     strichSenden();
+    if (!G.ended) ton('ende');
     G.laeuft = false; G.ended = true;
     stift.down = false; Z.cur = null; Z.vor = null;
     const Rr = G.runden[G.i];
     G.endeTerm = term;
     if (!(Rr && Rr.sit)) bildSichern(term, []);       // zeichnende Person: Bild speichern (Situationen: erst nach der Abstimmung)
+    if (Rr && Rr.modus === 'zeichnen') { filmMerken(); if (!Rr.sit) filmStarten(); }
     let t;
     if (grund === 'alle') t = 'Alle haben es erraten! Gesucht: ' + term;
     else if (grund === 'zeit') t = 'Zeit abgelaufen. Gesucht war: ' + term;
@@ -2388,10 +3053,19 @@
   function naechste() {
     G.weiter = null;
     if (!istHost() || !Sp.aktiv) return;
+    if (!Rm.joined) { G.weiter = setTimeout(naechste, 1000); return; }     // ich bin selbst getrennt: warten
+    if (G.pauseWunsch === Sp.spiel && G.i + 1 < G.runden.length) {
+      G.pauseWunsch = '';
+      pauseAn(0);
+      sendeRaum('pause', { i: G.i, r: 0 });
+      return;
+    }
     G.i++;
     if (G.i >= G.runden.length) {
       G.zahlZ = G.runden.filter(function (r) { return r.modus === 'zeichnen'; }).length;
-      sendeRaum('ende', { p: G.punkte, e: G.ergebnis, z: G.zahlZ });
+      G.titel = titelBerechnen();
+      sendeRaum('ende', { p: G.punkte, e: G.ergebnis, z: G.zahlZ, ti: G.titel });
+      standVergessen();
       zeigeEnde();
     } else {
       hostRunde();
@@ -2400,6 +3074,7 @@
 
   function zeigeEnde() {
     zeigeSeite('ende');
+    titelZeigen();
     const rang = Sp.spieler.map(function (p) { return { name: p.name, p: G.punkte[p.sid] || 0, sid: p.sid }; });
     rang.sort(function (a, b) { return b.p - a.p; });
     const liste = $('endeRang');
@@ -2426,10 +3101,11 @@
   /* ----- Spieler weg / Spiel abbrechen ----- */
   // Gastgeber: Sind noch genug Leute da? Hat der Erklärende verlassen?
   function pruefeSpieler() {
-    if (!istHost() || seite !== 'runde') return;
+    voteStandSenden();      // auf Leute, die weg sind, nicht warten
+    wahlStandSenden();
+    if (!istHost() || seite !== 'runde' || !G.laeuft) return;      // zwischen den Runden prüft hostRunde
     const aktive = Sp.spieler.filter(function (p) { return !G.weg[p.sid]; });
-    if (aktive.length < 2) { beenden(true, 'Zu wenige Spieler – das Spiel wurde beendet.'); return; }
-    if (G.laeuft && G.weg[G.erkl]) { rundeEnde('weg'); return; }
+    if (aktive.length < 2 || G.weg[G.erkl]) { rundeEnde('weg'); return; }
     pruefeErschoepft();
   }
   function spielerWeg() {
@@ -2442,28 +3118,52 @@
   }
   /* ----- Wiedereinstieg nach Neuladen ----- */
   // Gastgeber: Jemand aus dem laufenden Spiel ist wieder da (gleiche sid) -> aktuellen Stand schicken
-  function hostResume(sid) {
+  function hostResume(h) {
+    const sid = h.f;
     if (!istHost() || !Sp.aktiv || !sid || sid === Rm.sid) return;
-    if (!Sp.spieler.some(function (p) { return p.sid === sid; })) return;
+    if (!Sp.spieler.some(function (p) { return p.sid === sid; })) {
+      // Unbekannte Kennung, aber der Name einer Person, die gerade fehlt: anderer Browser oder anderes Gerät
+      const n = norm(h.n);
+      const wer = Sp.spieler.filter(function (p) { return n && norm(p.name) === n && p.sid !== Rm.sid && !istRaus(p.sid) && !Rm.leute.some(function (l) { return l.sid === p.sid; }); });
+      if (wer.length === 1) sendeRaum('du', { to: sid, s: wer[0].sid });
+      return;
+    }
+    delete G.absicht[sid];
+    // Nur kurz getrennt und noch in derselben Runde: einfach weiterspielen
+    if (seite === 'runde' && h.k && !G.weg[sid] && h.sp === Sp.spiel && +h.i === G.i) {
+      // Pause oder Weiter könnte er verpasst haben
+      if (G.pause) sendeRaum('pause', { to: sid, i: G.i, r: G.pause.rest });
+      else if (G.laeuft) sendeRaum('weiter', { to: sid, i: G.i, r: Math.max(1, Math.round(G.endAt - performance.now())) });
+      else if (G.voteH && G.voteH.laeuft) {
+        // Abstimmung verpasst? Wer sie schon sieht, ignoriert das.
+        sendeRaum('vor', { to: sid, i: G.i, l: G.voteH.liste.map(function (e) { return { id: e.id, x: e.x }; }), r: Math.max(1, Math.round(G.voteH.endAt - performance.now())) });
+        voteStandSenden();
+      }
+      return;
+    }
     const basis = { to: sid, ps: Sp.spieler, sp: Sp.spiel, p: G.punkte, i: G.i };
     if (seite === 'runde') {
       // Mitten in der Runde: erst ab der nächsten Runde wieder dabei
       G.weg[sid] = true;
-      G.nachzug = G.nachzug || {}; G.nachzug[sid] = true;
+      G.nachzug[sid] = true;
       sendeRaum('resume', Object.assign(basis, { ph: 'runde', plan: G.runden }));
-      pruefeSpieler();
+      if (G.warteT) hostRunde();        // alle waren weg: sofort weiter
+      else pruefeSpieler();
     } else if (seite === 'sit') {
       sendeRaum('resume', Object.assign(basis, { ph: 'sit', runden: Sit.runden, zeit: Sit.zeit, meine: Sit.alle[sid] || [] }));
       sitStatusSenden();
     } else if (seite === 'ende') {
-      sendeRaum('resume', Object.assign(basis, { ph: 'ende', e: G.ergebnis, z: G.zahlZ }));
+      delete G.weg[sid];
+      sendeRaum('resume', Object.assign(basis, { ph: 'ende', e: G.ergebnis, z: G.zahlZ, ti: G.titel }));
     } else if (seite === 'auktion' && A.aktiv) {
+      delete G.weg[sid];
       const l = A.liste.map(function (b) { return { id: b.id, runde: b.runde, sid: b.sid, name: b.name, begriff: b.begriff }; });
       if (A.modus === 'zufall') sendeRaum('resume', Object.assign(basis, { ph: 'zuf', l: l, res: A.res }));
       else sendeRaum('resume', Object.assign(basis, {
-        ph: 'auk', l: l, konto: A.konto, max: A.max, k: A.k, v: A.hoch, s: A.hochSid, n: A.hochName, fertig: !!A.fertig, res: A.res,
-        r: Math.max(0, Math.round((A.vor ? A.vorEnd : A.endAt) - performance.now())), vor: !!A.vor
+        ph: 'auk', l: l, konto: A.konto, k: A.k, v: A.hoch, s: A.hochSid, n: A.hochName, fertig: !!A.fertig, res: A.res,
+        r: Math.max(0, Math.round((A.vor ? A.vorEnd : A.endAt) - performance.now())), vor: !!A.vor, g: A.gold, eh: A.ehre ? A.ehreN : 0
       }));
+      wahlStandSenden();
     }
   }
 
@@ -2471,13 +3171,15 @@
   function gastResume(m) {
     if (istHost() || !Array.isArray(m.ps) || !m.ps.some(function (p) { return p && p.sid === Rm.sid; })) return;
     if (Sp.aktiv && m.f !== Sp.hostSid) return;
+    Rm.zurueck = false; Rm.raus = false; modiHinweis.textContent = '';
     const kopf = { f: m.f, ps: m.ps, sp: m.sp };
     const punkte = (m.p && typeof m.p === 'object') ? m.p : {};
     if (m.ph === 'runde') {
       if (!Array.isArray(m.plan)) return;
       gastStart(Object.assign({ plan: m.plan }, kopf));
       G.punkte = punkte; G.i = Math.max(0, +m.i || 0);
-      vlInfo.textContent = 'Du bist wieder dabei – ab der nächsten Runde geht es für dich los …';
+      G.ich = false; G.erkl = ''; G.ended = false;
+      vlInfo.textContent = m.h ? 'Der Admin ist wieder da – gleich geht es weiter …' : 'Du bist wieder dabei – ab der nächsten Runde geht es für dich los …';
     } else if (m.ph === 'sit') {
       gastSit(Object.assign({ runden: m.runden, zeit: m.zeit }, kopf));
       G.punkte = punkte;
@@ -2487,6 +3189,7 @@
       Sp.aktiv = true; Sp.hostSid = m.f; Sp.spiel = String(m.sp || '').slice(0, 30);
       Sp.spieler = m.ps.slice(0, MAX_SPIELER).map(function (p) { return { sid: String(p.sid), name: String(p.name || '?').slice(0, 20) }; });
       G.weg = {}; G.punkte = punkte; G.ergebnis = Array.isArray(m.e) ? m.e : []; G.zahlZ = +m.z || 0;
+      G.titel = Array.isArray(m.ti) ? m.ti.filter(Boolean) : [];
       zeigeEnde();
     } else if (m.ph === 'zuf' || m.ph === 'auk') {
       Sp.aktiv = true; Sp.hostSid = m.f; Sp.spiel = String(m.sp || '').slice(0, 30);
@@ -2497,6 +3200,7 @@
       gastAuktion(m);
       clearInterval(A.timer); A.timer = null;
       A.vor = false;
+      goldSetzen(m.g);
       if (Array.isArray(m.res)) A.res = m.res.map(function (e) { return e ? { id: String(e.id), s: String(e.s || ''), n: String(e.n || '').slice(0, 20), v: +e.v || 0 } : null; });
       if (m.fertig) {
         A.laeuft = false; A.fertig = true;
@@ -2504,6 +3208,7 @@
         aukZeigen(); aukTick();
       } else if (m.vor) {
         A.vor = true; A.vorEnd = performance.now() + (+m.r || 0);
+        A.ehre = +m.eh > 0; A.ehreN = +m.eh || 0;
         A.timer = setInterval(aukTick, 200);
         aukZeigen(); aukTick();
       } else if (+m.k >= 0 && +m.k < A.liste.length) {
@@ -2519,11 +3224,13 @@
     if (!Sp.aktiv || istHost() || Rm.leute.some(function (p) { return p.sid === Sp.hostSid; })) return;
     rundeStoppen();
     Sp.aktiv = false;
+    Rm.zurueck = true; Rm.raus = true;       // kommt er wieder, geht es automatisch weiter
     zeigeSeite('lobby');
-    modiHinweis.textContent = 'Der Gastgeber hat das Spiel verlassen – Spiel beendet.';
+    modiHinweis.textContent = 'Der Gastgeber ist weg. Kommt er zurück, geht es automatisch weiter.';
   }
 
   function beenden(sendeAbbruch, text) {
+    if (istHost()) standVergessen();
     if (sendeAbbruch && istHost()) sendeRaum('abbruch');
     rundeStoppen();
     Sp.aktiv = false;
@@ -2538,6 +3245,7 @@
     beendenBereit = false;
     btnBeenden.textContent = istHost() ? 'Beenden' : 'Verlassen';
     drawRough(btnBeenden);
+    pauseKnopf();
   }
   btnBeenden.addEventListener('click', function () {
     if (!beendenBereit) {
@@ -2549,6 +3257,7 @@
       beenden(true, 'Du hast das Spiel beendet.');
     } else {
       sendeRaum('weg');
+      Rm.zurueck = true;
       beenden(false, 'Du hast das Spiel verlassen.');
     }
   });
@@ -2563,12 +3272,12 @@
   ];   // ab Bordeaux: Bordeaux, Dunkelblau, Hellgrün, Grau, Weiß, Schwarz
   const STRICHE = [{ name: 'extra dünn', w: 3 }, { name: 'dünn', w: 6 }, { name: 'mittel', w: 16 }, { name: 'dick', w: 36 }];
   const zc = $('zeichenCanvas');
-  const zctx = zc.getContext('2d');
+  let zctx = zc.getContext('2d');
   const blatt = $('blatt');
   const stift = { werk: 'stift', breite: STRICHE[1].w, farbe: FARBEN_MAL[0], down: false };
   const wz = { werk: {}, striche: [], farben: [] };
   // log-Einträge: { k: 'p' (Freihand) | 'l' (gerade Linie) | 'r' (Fläche), w, c, e, p: [{x,y},...] }
-  const Z = { log: [], cur: null, vor: null, rcur: null, pend: [], pendSt: null, neu: false, tm: null, s: 1, ox: 0, oy: 0, bh: 1250 };
+  const Z = { log: [], cur: null, vor: null, rcur: null, pend: [], pendSt: null, neu: false, tm: null, s: 1, ox: 0, oy: 0, bh: 1250, film: 0, filmT: 0, filmNeu: null };
 
   function geometrie() {
     const w = zc.clientWidth, h = zc.clientHeight;
@@ -2590,7 +3299,69 @@
     geometrie();
     neuZeichnen();
   }
+  // Wächst oder schrumpft die Box darüber (Tipp, lange Meldung), das Blatt sofort neu einpassen
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () {
+      requestAnimationFrame(function () {
+        const dpr = window.devicePixelRatio || 1;
+        if (seite === 'runde' && zc.clientHeight && (Math.round(zc.clientHeight * dpr) !== zc.height || Math.round(zc.clientWidth * dpr) !== zc.width)) fitZeichnung();
+      });
+    }).observe(zc);
+  }
+  /* Zeitraffer am Rundenende: Die Zeichnung malt sich noch einmal selbst.
+     Jeder Browser hat die Striche schon, es wird nichts gesendet. */
+  const FILM_MS = 3000, FILM_AUK_MS = 4000;
+  function ohneBewegung() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  // Liefert eine Funktion, die bis zum Anteil 0..1 weitermalt und am Ende true zurückgibt
+  function filmMaler(log) {
+    // Freihand zählt pro Punkt, Formen und Füllungen als kurzer Moment
+    const summe = log.reduce(function (a, st) { return a + (st.k === 'p' ? st.p.length : 6); }, 0);
+    let k = 0, n = 0, fertig = 0;
+    return function (anteil) {
+      const soll = summe * Math.min(1, anteil);
+      while (k < log.length && fertig < soll) {
+        const st = log[k];
+        if (st.k === 'p') {
+          if (n < st.p.length) { zeichnePunkt(st, n); n++; fertig++; }
+          if (n >= st.p.length) { k++; n = 0; }
+        } else { zeichneStrich(st); fertig += 6; k++; }
+      }
+      return anteil >= 1 || k >= log.length;
+    };
+  }
+  function filmStoppen() { clearTimeout(Z.filmT); cancelAnimationFrame(Z.film); Z.filmT = Z.film = 0; Z.filmNeu = null; }
+  function filmStarten() {
+    filmStoppen();
+    if (!Z.log.length || ohneBewegung()) return;
+    Z.filmT = setTimeout(function () {
+      const log = Z.log.slice(), t0 = performance.now();
+      let malen;
+      // Leeres Blatt; ändert sich zwischendurch die Größe, holt das nächste Bild alles bis zur aktuellen Stelle nach
+      Z.filmNeu = function () {
+        malen = filmMaler(log);
+        zctx.save(); zctx.setTransform(1, 0, 0, 1, 0, 0); zctx.clearRect(0, 0, zc.width, zc.height); zctx.restore();
+      };
+      Z.filmNeu();
+      const bild = function () {
+        if (malen((performance.now() - t0) / FILM_MS)) { filmStoppen(); neuZeichnen(); }
+        else Z.film = requestAnimationFrame(bild);
+      };
+      Z.film = requestAnimationFrame(bild);
+    }, 700);
+  }
+  // Striche der Runde für die Versteigerung merken (nur im Arbeitsspeicher)
+  function filmMerken() {
+    if (!G.filme || G.filme.sp !== Sp.spiel) G.filme = { sp: Sp.spiel, r: {} };
+    if (Z.log.length) G.filme.r[G.i] = { log: Z.log.slice(), bh: Z.bh };
+  }
+  // Malfunktionen kurz auf eine andere Zeichenfläche umleiten
+  function aufFlaeche(ctx, bh, fn) {
+    const alt = [zctx, Z.s, Z.ox, Z.oy, Z.bh];
+    zctx = ctx; Z.s = ctx.canvas.width / BW; Z.ox = 0; Z.oy = 0; Z.bh = bh;
+    try { return fn(); } finally { zctx = alt[0]; Z.s = alt[1]; Z.ox = alt[2]; Z.oy = alt[3]; Z.bh = alt[4]; }
+  }
   function neuZeichnen() {
+    if (Z.filmNeu) { Z.filmNeu(); return; }
     zctx.save();
     zctx.setTransform(1, 0, 0, 1, 0, 0);
     zctx.clearRect(0, 0, zc.width, zc.height);
@@ -2599,6 +3370,7 @@
     if (Z.vor) zeichneForm(Z.vor);
   }
   function leereZeichnung() {
+    filmStoppen();
     Z.log = []; Z.cur = null; Z.vor = null; Z.rcur = null; Z.pend = []; Z.pendSt = null; Z.neu = false;
     clearTimeout(Z.tm); Z.tm = null;
     neuZeichnen();
@@ -2645,8 +3417,8 @@
   }
   // Fülleimer: füllt die zusammenhängende Fläche um den Punkt (nur innerhalb des Blatts)
   function fuellen(st) {
-    const dpr = zc.width / (zc.clientWidth || 1);
-    const W = zc.width, H = zc.height;
+    const zz = zctx.canvas, dpr = zz === zc ? zc.width / (zc.clientWidth || 1) : 1;
+    const W = zz.width, H = zz.height;
     const x0 = Math.max(0, Math.floor((Z.ox) * dpr)), y0 = Math.max(0, Math.floor((Z.oy) * dpr));
     const x1 = Math.min(W, Math.ceil((Z.ox + BW * Z.s) * dpr)), y1 = Math.min(H, Math.ceil((Z.oy + Z.bh * Z.s) * dpr));
     const sx = Math.floor((Z.ox + st.p[0].x * Z.s) * dpr), sy = Math.floor((Z.oy + st.p[0].y * Z.s) * dpr);
@@ -2940,8 +3712,30 @@
 
   // q = fertige Zeichnung (Bild oder Canvas, nur das Blatt), meta = { term, artist, owner, datum, top: [], sit }
   // outW = Breite der Ausgabe in Pixeln (leer = volle Auflösung)
+  // Applaus-Zeichen im Stil des Spiels, für die Seite (SVG) und für die Karte (Canvas)
+  const HAND = 'M13 30V17a2.6 2.6 0 0 1 5.2 0V12a2.6 2.6 0 0 1 5.2 0V11a2.6 2.6 0 0 1 5.2 0V14a2.6 2.6 0 0 1 5.2 0V27l2.6-3.6a2.7 2.7 0 0 1 4.5 3L35.500 37C33 41 29 43 24 43C17 43 13 38 13 30Z';
+  const HAND_FINGER = 'M18.2 17V25M23.4 12V25M28.600 14V25', KLATSCH = 'M24 3.500V8M14.500 5.500l2 4M33.500 5.500l-2 4';
+  const HAENDE = [[[-0.7, 0.3, 0.3, 0.7, 29, 5], '#e8b98a'], [[0.7, -0.3, 0.3, 0.7, 10, 17], '#f6d3ab']];
+  const APPLAUS_SVG = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    HAENDE.map(function (h) { return '<g transform="matrix(' + h[0].join(' ') + ')"><path d="' + HAND + '" fill="' + h[1] + '" stroke-width="2.9"/><path d="' + HAND_FINGER + '" stroke-width="2.2"/></g>'; }).join('') +
+    '<path d="' + KLATSCH + '" stroke="#d4a21f" stroke-width="2.4"/></svg>';
+  function applausMalen(x, px, py, gr) {
+    x.save();
+    x.translate(px, py); x.scale(gr / 48, gr / 48);
+    x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#4a3d2f';
+    HAENDE.forEach(function (h) {
+      x.save(); x.transform.apply(x, h[0]);
+      x.fillStyle = h[1]; x.fill(new Path2D(HAND));
+      x.lineWidth = 2.9; x.stroke(new Path2D(HAND));
+      x.lineWidth = 2.2; x.stroke(new Path2D(HAND_FINGER));
+      x.restore();
+    });
+    x.lineWidth = 2.4; x.stroke(new Path2D(KLATSCH));
+    x.restore();
+  }
   function rahmenBild(q, meta, outW) {
-    const sit = !!meta.sit;
+    const sit = !!meta.sit, gold = !!meta.gold;
+    const T1 = gold ? '#4a2c08' : '#f6e7b8', T2 = gold ? '#7a4a0c' : '#d9b24c';      // Schriftfarben
     const CB = 18, SIDE = 66, TOPH = 128;
     // Beste Vorschläge als Name: "Vorschlag" (Strings aus älteren Bildern gehen auch); lange Vorschläge laufen in höchstens 2 Zeilen
     const VMAX = (BW + 2 * SIDE - 2 * (CB + 78)) * 0.5;
@@ -2983,11 +3777,18 @@
     x.save();
     x.beginPath(); x.rect(0, 0, W, H); x.rect(CB, CB, W - 2 * CB, H - 2 * CB); x.clip('evenodd');
     x.fillStyle = '#f7f1e3'; x.fillRect(0, 0, W, H);
-    x.strokeStyle = '#c0283d'; x.lineWidth = 11;
+    x.strokeStyle = gold ? '#d4a21f' : '#c0283d'; x.lineWidth = 11;
     for (let k = -H; k < W; k += 28) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + H, H); x.stroke(); }
     x.restore();
     // Tannengrünes Band
-    x.fillStyle = '#1f5a3a'; x.fillRect(CB, CB, W - 2 * CB, H - 2 * CB);
+    x.fillStyle = '#1f5a3a';
+    if (gold) {
+      // Bild des Abends: Goldband statt Tannengrün
+      const gv = x.createLinearGradient(0, 0, W, H);
+      [[0, '#c98f1c'], [0.18, '#f7dd84'], [0.36, '#dba52a'], [0.55, '#fbeaa6'], [0.75, '#d39a22'], [1, '#f3d06a']].forEach(function (p) { gv.addColorStop(p[0], p[1]); });
+      x.fillStyle = gv;
+    }
+    x.fillRect(CB, CB, W - 2 * CB, H - 2 * CB);
 
     const farben = ['#c0283d', '#d9b24c', '#3b6fb0', '#e8e2d0', '#b4376b'];
     function kugel(cx, cy, rad) {
@@ -3031,7 +3832,8 @@
       if (t % 2) { flocke(42, py, 11); flocke(W - 42, py, 11); } else { kugel(42, py, 10); kugel(W - 42, py, 10); }
     }
     // oben: Kugel und Flocke links und rechts neben dem Titel
-    kugel(112, 72, 11); flocke(160, 70, 12); kugel(W - 112, 72, 11); flocke(W - 160, 70, 12);
+    if (gold) { applausMalen(x, 88, 26, 92); applausMalen(x, W - 180, 26, 92); }
+    else { kugel(112, 72, 11); flocke(160, 70, 12); kugel(W - 112, 72, 11); flocke(W - 160, 70, 12); }
     stechpalme(CB + 30, CB + 30, Math.PI / 4);
     stechpalme(W - CB - 30, CB + 30, 3 * Math.PI / 4);
     stechpalme(CB + 30, H - CB - 30, -Math.PI / 4);
@@ -3041,18 +3843,18 @@
     x.textBaseline = 'middle'; x.textAlign = 'center';
     let tp = 44;
     do { x.font = FONT(tp); tp -= 2; } while (x.measureText(KARTE_TITEL).width > W * 0.58 && tp > 14);
-    x.fillStyle = '#f6e7b8';
+    x.fillStyle = T1;
     x.fillText(KARTE_TITEL, W / 2, 56);
     // Untertitel
     let up = 24;
     do { x.font = FONT(up); up -= 1; } while (x.measureText(KARTE_UNTERTITEL).width > W * 0.74 && up > 12);
-    x.fillStyle = '#d9b24c';
+    x.fillStyle = T2;
     x.fillText(KARTE_UNTERTITEL, W / 2, 98);
 
     // das Bild selbst
     x.fillStyle = '#fbf6e8'; x.fillRect(SIDE, TOPH, BW, bh);
     try { x.drawImage(q, SIDE, TOPH, BW, bh); } catch (e) { /* ohne Bild */ }
-    x.strokeStyle = '#d9b24c'; x.lineWidth = 5;
+    x.strokeStyle = gold ? '#7a4a0c' : '#d9b24c'; x.lineWidth = 5;
     x.strokeRect(SIDE - 2.5, TOPH - 2.5, BW + 5, bh + 5);
 
     // Hilfen für Text
@@ -3084,7 +3886,7 @@
 
     // links: Gesucht + Artist
     x.textAlign = 'left';
-    x.fillStyle = '#d9b24c'; x.font = FONT(24);
+    x.fillStyle = T2; x.font = FONT(24);
     x.fillText('Gesucht:', xl, yT);
     const hoehe = yUnten - 10 - (yT + 34);
     let px = 34, zeilen;
@@ -3094,19 +3896,19 @@
       if ((zeilen.length * px * 1.2 <= hoehe) || px <= 16) break;
       px -= 2;
     }
-    x.fillStyle = '#f6e7b8';
+    x.fillStyle = T1;
     let yy = yT + 34;
     zeilen.forEach(function (z) { x.fillText(kuerzen(z, maxL), xl, yy); yy += px * 1.2; });
-    x.fillStyle = '#d9b24c';
+    x.fillStyle = T2;
     passend('Artist: ' + meta.artist, maxL, 28, 14);
     x.fillText(kuerzen('Artist: ' + meta.artist, maxL), xl, yUnten);
 
     // rechts: Best Suggestions (nur Situationen), unten Owner + Datum
     x.textAlign = 'right';
     if (sit) {
-      x.fillStyle = '#d9b24c'; x.font = FONT(24);
+      x.fillStyle = T2; x.font = FONT(24);
       x.fillText('Was andere darüber denken:', xr, yT);
-      x.fillStyle = '#f6e7b8';
+      x.fillStyle = T1;
       x.font = FONT(22);
       if (!vorschl.length) x.fillText('–', xr, yT + 38);
       let vy = yT + 38;
@@ -3115,10 +3917,10 @@
         vy += 8;
       });
     }
-    x.fillStyle = '#d9b24c';
+    x.fillStyle = T2;
     passend('Owner: ' + meta.owner, maxR, 28, 14);
     x.fillText(kuerzen('Owner: ' + meta.owner, maxR), xr, yUnten);
-    x.font = FONT(22); x.fillStyle = '#f6e7b8';
+    x.font = FONT(22); x.fillStyle = T1;
     x.fillText(meta.datum, xr, yUnten + 36);
     return c;
   }
@@ -3166,8 +3968,9 @@
   /* ================= Auktion ================= */
   // Der Gastgeber führt die Auktion: ein Bild nach dem anderen, Gebote in Punkten, Zuschlag nach Ablauf.
   const A = {
-    aktiv: false, fertig: false, modus: 'auktion', max: 1, liste: [], k: -1, hoch: 0, hochSid: '', hochName: '',
-    endAt: 0, laeuft: false, konto: {}, res: [], timer: null, weiter: null, cache: {}, bereitT: null, laden: {}
+    aktiv: false, fertig: false, modus: 'auktion', liste: [], k: -1, hoch: 0, hochSid: '', hochName: '',
+    endAt: 0, laeuft: false, konto: {}, res: [], timer: null, weiter: null, cache: {}, bereitT: null, laden: {},
+    roh: {}, gold: [], ehre: false, wahl: {}, meineWahl: '', wahlStand: null      // Bild des Abends
   };
   const aukInfoEl = $('aukInfo'), aukTimerEl = $('aukTimer'), aukImg = $('aukImg'), aukBildInfo = $('aukBildInfo');
   const aukHochEl = $('aukHoch'), aukKontoEl = $('aukKonto'), aukMeldungEl = $('aukMeldung'), aukSumme = $('aukSumme');
@@ -3196,7 +3999,7 @@
     if (!G.zahlZ) return;
     $('btnZufall').hidden = true;
     $('btnAlleBilder').hidden = true;
-    if (!istHost()) { hint.textContent = 'Danach werden die gezeichneten Bilder versteigert oder verlost – der Gastgeber entscheidet.'; return; }
+    if (!istHost()) { hint.textContent = 'Danach wählt ihr das Bild des Abends und die Bilder werden versteigert oder verlost – der Gastgeber entscheidet.'; return; }
     hint.textContent = 'Bilder werden gespeichert …';
     const pruefen = async function (n) {
       if (seite !== 'ende') return;
@@ -3225,13 +4028,13 @@
     aukZuruecksetzen();
     A.liste = liste.map(function (l) { return { id: l.id, runde: l.runde, sid: l.sid, name: l.name, begriff: l.begriff }; });
     Sp.spieler.forEach(function (p) { A.konto[p.sid] = G.punkte[p.sid] || 0; });
-    A.max = Math.max(1, Math.ceil(A.liste.length / Math.max(1, Sp.spieler.length)));     // faire Verteilung
     A.aktiv = true;
-    sendeRaum('astart', { l: A.liste, konto: A.konto, max: A.max });
+    sendeRaum('astart', { l: A.liste, konto: A.konto });
     zeigeSeite('auktion');
     A.aktiv = true;       // zeigeSeite setzt beim Verlassen anderer Seiten nichts zurück, hier zur Sicherheit
-    galerieStart();
-    A.weiter = setTimeout(auktionNaechstes, AUK_VOR);
+    galerieStart(WAHL_ZEIT);
+    A.weiter = setTimeout(wahlEnde, WAHL_ZEIT);
+    wahlStandSenden();
   }
 
   // Gastgeber: Bilder zufällig an die Spielenden verteilen (möglichst gleichmäßig)
@@ -3277,15 +4080,80 @@
       return { id: String(l.id), runde: +l.runde || 0, sid: String(l.sid), name: String(l.name || '?').slice(0, 20), begriff: String(l.begriff || '').slice(0, 40) };
     });
     A.konto = (m.konto && typeof m.konto === 'object') ? m.konto : {};
-    A.max = Math.max(1, +m.max || 1);
     A.aktiv = true;
     zeigeSeite('auktion');
     A.aktiv = true;
-    galerieStart();
+    galerieStart(WAHL_ZEIT);
   }
-  function galerieStart() {
+  /* ----- Bild des Abends: Alle wählen in der Galerie ein Bild, das Siegerbild bekommt den Goldrahmen ----- */
+  function wahlMoeglich(sid) { return A.liste.some(function (b) { return b.sid !== sid; }); }
+  function waehlen(id) {
+    if (!A.aktiv || !A.vor || A.ehre || A.meineWahl === id) return;
+    const b = A.liste.find(function (l) { return l.id === id; });
+    if (!b || b.sid === Rm.sid) return;
+    A.meineWahl = id;
+    if (istHost()) hostWahl(Rm.sid, id);
+    else sendeRaum('bw', { id: id });
+    aukZeigen();
+  }
+  function hostWahl(sid, id) {
+    if (!istHost() || !A.aktiv || !A.vor || A.ehre || G.weg[sid]) return;
+    const b = A.liste.find(function (l) { return String(l.id) === String(id); });
+    if (!b || b.sid === sid || !Sp.spieler.some(function (p) { return p.sid === sid; })) return;
+    A.wahl[sid] = b.id;
+    wahlStandSenden();
+  }
+  function wahlStandSenden() {
+    if (!istHost() || !A.aktiv || !A.vor || A.ehre) return;
+    const da = Sp.spieler.filter(function (p) { return !G.weg[p.sid] && wahlMoeglich(p.sid); });
+    A.wahlStand = { n: da.filter(function (p) { return A.wahl[p.sid]; }).length, von: da.length };
+    sendeRaum('bws', A.wahlStand);
+    // Haben alle gewählt, bleiben noch 3 Sekunden zum Umentscheiden
+    const rest = A.vorEnd - performance.now();
+    clearTimeout(A.weiter);
+    A.weiter = setTimeout(wahlEnde, Math.max(0, da.length ? (A.wahlStand.n >= da.length ? Math.min(rest, 3000) : rest) : Math.min(rest, AUK_VOR)));
+    aukZeigen();
+  }
+  function wahlEnde() {
+    A.weiter = null;
+    if (!istHost() || !A.aktiv || !A.vor || A.ehre) return;
+    const z = {};
+    Object.keys(A.wahl).forEach(function (sid) { z[A.wahl[sid]] = (z[A.wahl[sid]] || 0) + 1; });
+    const max = Object.keys(z).reduce(function (a, k) { return Math.max(a, z[k]); }, 0);
+    if (!max) { auktionNaechstes(); return; }
+    // Gleichstand: alle Erstplatzierten bekommen Gold
+    const g = A.liste.filter(function (b) { return z[b.id] === max; }).map(function (b) { return String(b.id); });
+    sendeRaum('bwe', { g: g, n: max });
+    ehren(g, max);
+    A.weiter = setTimeout(auktionNaechstes, EHRE_ZEIT);
+  }
+  function goldSetzen(g) {
+    A.gold = (Array.isArray(g) ? g : []).slice(0, 60).map(String);
+    A.gold.forEach(karteBauen);
+  }
+  function ehren(g, n) {
+    goldSetzen(g);
+    A.ehre = true; A.ehreN = +n || 0;
+    A.vorEnd = performance.now() + EHRE_ZEIT;
+    ton('richtig');
+    const l = $('aukApplaus');
+    l.innerHTML = '';
+    for (let k = 0; k < 14; k++) {
+      const d = document.createElement('div');
+      d.className = 'emo';
+      d.style.left = (3 + Math.random() * 78) + '%';
+      d.style.animationDelay = (k * 0.28) + 's';
+      d.innerHTML = APPLAUS_SVG;
+      d.addEventListener('animationend', function () { d.remove(); });
+      l.appendChild(d);
+    }
+    if (ohneBewegung()) setTimeout(function () { l.innerHTML = ''; }, 3000);
+    aukZeigen();
+  }
+
+  function galerieStart(ms) {
     A.vor = true;
-    A.vorEnd = performance.now() + AUK_VOR;
+    A.vorEnd = performance.now() + ms;
     A.liste.forEach(function (b, i) { aukBildLaden(b.id, i, 0); });
     clearInterval(A.timer);
     A.timer = setInterval(aukTick, 200);
@@ -3293,21 +4161,42 @@
     aukTick();
   }
   function galerieZeigen() {
-    const g = $('aukGalerie');
-    g.hidden = !A.vor;
+    const g = $('aukGalerie'), info = $('aukWahlInfo');
+    g.hidden = info.hidden = !A.vor;
     if (!A.vor) return;
-    const geladen = A.liste.filter(function (b) { return !!A.cache[b.id]; }).length;
-    if (g.dataset.n !== A.liste.length + ':' + geladen) {
-      g.dataset.n = A.liste.length + ':' + geladen;
-      g.innerHTML = '';
-      A.liste.forEach(function (b) {
-        let e;
-        if (A.cache[b.id]) { e = document.createElement('img'); e.src = A.cache[b.id]; e.alt = b.begriff; }
-        else { e = document.createElement('div'); e.className = 'leer'; }
-        e.dataset.id = b.id;
+    const st = A.wahlStand;
+    const namen = A.liste.filter(function (b) { return istGold(b.id); }).map(function (b) { return b.name; }).filter(function (n, k, l) { return l.indexOf(n) === k; });
+    info.textContent = A.ehre
+      ? 'Bild des Abends! Applaus für ' + namen.join(' & ') + ' (' + A.ehreN + (A.ehreN === 1 ? ' Stimme' : ' Stimmen') + (A.gold.length > 1 ? ' je Bild, Gleichstand' : '') + ')'
+      : (wahlMoeglich(Rm.sid) ? 'Welches Bild ist das beste? Tippe es an. Dein eigenes ist gesperrt.' : 'Die anderen wählen gerade das beste Bild.') + (st && st.von ? ' ' + st.n + ' von ' + st.von + ' haben gewählt.' : '');
+    g.classList.toggle('ehre', A.ehre);
+    const zeig = A.ehre ? A.liste.filter(function (b) { return istGold(b.id); }) : A.liste;
+    const stand = (A.ehre ? 'e' : 'w') + zeig.length + ':' + zeig.filter(function (b) { return !!A.cache[b.id]; }).length;
+    if (g.dataset.n !== stand) {
+      g.dataset.n = stand;
+      Array.from(g.querySelectorAll('button')).forEach(function (e) { e.remove(); });
+      zeig.forEach(function (b) {
+        const e = document.createElement('button');
+        e.type = 'button'; e.dataset.id = b.id;
+        e.setAttribute('aria-label', 'Bild von ' + b.name + ': ' + b.begriff);
+        let i;
+        if (A.cache[b.id]) { i = document.createElement('img'); i.src = A.cache[b.id]; i.alt = b.begriff; }
+        else { i = document.createElement('div'); i.className = 'leer'; }
+        const n = document.createElement('small');
+        n.textContent = b.name + (b.sid === Rm.sid ? ' (du)' : '');
+        e.appendChild(i); e.appendChild(n);
+        e.insertAdjacentHTML('beforeend', APPLAUS_SVG);
+        e.addEventListener('click', function () { waehlen(b.id); });
         g.appendChild(e);
       });
     }
+    Array.from(g.querySelectorAll('button')).forEach(function (e) {
+      const b = A.liste.find(function (l) { return String(l.id) === e.dataset.id; });
+      e.disabled = A.ehre || !b || b.sid === Rm.sid;
+      e.classList.toggle('eigen', !!b && b.sid === Rm.sid);
+      e.classList.toggle('an', A.meineWahl === (b && b.id));
+      e.setAttribute('aria-pressed', String(A.meineWahl === (b && b.id)));
+    });
   }
 
   function aukZuruecksetzen() {
@@ -3317,6 +4206,9 @@
     A.modus = 'auktion'; aukErgBox._fertig = false;
     A.aktiv = false; A.vor = false; A.fertig = false; A.liste = []; A.k = -1; A.hoch = 0; A.hochSid = ''; A.hochName = '';
     A.laeuft = false; A.konto = {}; A.res = []; A.cache = {}; A.laden = {};
+    A.roh = {}; A.gold = []; A.ehre = false; A.wahl = {}; A.meineWahl = ''; A.wahlStand = null;
+    $('aukApplaus').innerHTML = '';
+    aukFilmStoppen();
     aukImg.removeAttribute('src'); aukImg.dataset.id = ''; aukImg.hidden = true;
     aukErgBox.hidden = true;
     $('aukAktionen').hidden = true;
@@ -3329,7 +4221,7 @@
   function auktionNaechstes() {
     A.weiter = null;
     if (!istHost() || !A.aktiv) return;
-    A.vor = false;
+    A.vor = false; A.ehre = false;
     A.k++;
     if (A.k >= A.liste.length) { auktionEnde(); return; }
     A.hoch = 0; A.hochSid = ''; A.hochName = ''; A.laeuft = true;
@@ -3350,7 +4242,6 @@
     if (!(v > A.hoch) || v < 1 || v > 1000000) return;
     if (G.weg[sid] || !Sp.spieler.some(function (p) { return p.sid === sid; })) return;
     if (v > (A.konto[sid] || 0)) return;
-    if (aukGewonnen(sid) >= A.max) return;
     A.hoch = v; A.hochSid = sid; A.hochName = nameVon(sid);
     let rest = A.endAt - performance.now();
     if (rest < AUK_NACH) { rest = AUK_NACH; A.endAt = performance.now() + rest; }   // Nachspielzeit bei spätem Gebot
@@ -3364,11 +4255,45 @@
     const k = +m.k;
     if (!(k >= 0 && k < A.liste.length)) return;
     const neu = k !== A.k || A.vor;
-    A.vor = false;
+    A.vor = false; A.ehre = false;
     A.k = k; A.hoch = +m.v || 0; A.hochSid = String(m.s || ''); A.hochName = String(m.n || '').slice(0, 20);
     A.laeuft = true;
     A.endAt = performance.now() + (+m.r || 0);
     if (neu) aukNeuesBild(); else aukZeigen();
+  }
+
+  // Das Bild malt sich auf der Karte auf. Wer die Runde nicht miterlebt hat, sieht gleich das fertige Bild.
+  function aukFilmStoppen() { cancelAnimationFrame(A.filmF); A.film = null; $('aukFilm').hidden = true; }
+  function aukFilmStarten(b, src) {
+    aukFilmStoppen();
+    const f = G.filme && G.filme.sp === Sp.spiel && G.filme.r[b.runde];
+    if (!f || ohneBewegung()) return;
+    const ich = A.film = {};
+    const weg = function () { if (A.film === ich) { aukFilmStoppen(); aukImg.hidden = false; } };
+    const karte = new Image();
+    karte.onerror = weg;
+    karte.onload = function () {
+      if (A.film !== ich) return;
+      const c = $('aukFilm'), x = c.getContext('2d');
+      c.width = karte.naturalWidth; c.height = karte.naturalHeight;
+      // Lage der Zeichnung im Rahmen, siehe rahmenBild
+      const S = c.width / (BW + 132), rx = 66 * S, ry = 128 * S, rw = BW * S, rh = f.bh * S;
+      const m = document.createElement('canvas');
+      m.width = Math.round(rw); m.height = Math.round(rh);
+      const mx = m.getContext('2d', { willReadFrequently: true }), malen = filmMaler(f.log), t0 = performance.now();
+      const bild = function () {
+        if (A.film !== ich) return;
+        const fertig = aufFlaeche(mx, f.bh, function () { return malen((performance.now() - t0) / FILM_AUK_MS); });
+        if (fertig) { weg(); return; }
+        x.drawImage(karte, 0, 0);
+        x.fillStyle = '#fbf6e8'; x.fillRect(rx, ry, rw, rh);
+        x.drawImage(m, rx, ry, rw, rh);
+        c.hidden = false;
+        A.filmF = requestAnimationFrame(bild);
+      };
+      bild();
+    };
+    karte.src = src;
   }
 
   function aukNeuesBild() {
@@ -3442,6 +4367,12 @@
     aukTick();
   }
 
+  function istGold(id) { return A.gold.indexOf(String(id)) >= 0; }
+  function karteBauen(id) {
+    const q = A.roh[id];
+    if (q) A.cache[id] = rahmenBild(q.im, Object.assign({ gold: istGold(id) }, q.meta), 600).toDataURL('image/jpeg', 0.88);
+  }
+
   async function aukBildLaden(id, k, versuch) {
     if (A.cache[id] || A.laden[id] || !db()) return;
     A.laden[id] = true;
@@ -3449,8 +4380,9 @@
       const r = await db().from('quiz_bilder').select('vorschau,name,begriff,top,modus,created_at').eq('id', id).single();
       if (r.error) throw r.error;
       const im = await bildAlsBild(r.data.vorschau);
-      const cv = rahmenBild(im, { term: r.data.begriff, artist: r.data.name, owner: '—', datum: datumText(r.data.created_at), top: r.data.top || [], sit: r.data.modus === 'sit' }, 600);
-      A.cache[id] = cv.toDataURL('image/jpeg', 0.88);
+      const meta = { term: r.data.begriff, artist: r.data.name, owner: '—', datum: datumText(r.data.created_at), top: r.data.top || [], sit: r.data.modus === 'sit' };
+      A.roh[id] = { im: im, meta: meta };
+      karteBauen(id);
     } catch (e) {
       if (versuch < 3) setTimeout(function () { A.laden[id] = false; aukBildLaden(id, k, versuch + 1); }, 1500);
     }
@@ -3464,7 +4396,6 @@
     v = Math.floor(+v);
     if (!(v >= 1)) { aukMeldungEl.textContent = 'Bitte ein Gebot eingeben.'; return; }
     if (v <= A.hoch) { aukMeldungEl.textContent = 'Das Gebot muss höher sein als ' + A.hoch + '.'; return; }
-    if (aukGewonnen(Rm.sid) >= A.max) { aukMeldungEl.textContent = 'Du hast schon ' + A.max + (A.max === 1 ? ' Bild' : ' Bilder') + ' ersteigert – mehr sind nicht erlaubt.'; return; }
     if (v > (A.konto[Rm.sid] || 0)) { aukMeldungEl.textContent = 'Dafür reichen deine Punkte nicht (du hast ' + (A.konto[Rm.sid] || 0) + ').'; return; }
     aukMeldungEl.textContent = '';
     if (istHost()) gebot(Rm.sid, A.k, v);
@@ -3530,7 +4461,7 @@
         const r = await db().from('quiz_bilder').select('img,name,begriff,top,modus,created_at').eq('id', liste[k].id).single();
         if (r.error) throw r.error;
         const im = await bildAlsBild(r.data.img);
-        const cv = rahmenBild(im, { term: r.data.begriff, artist: r.data.name, owner: besitzer[liste[k].id] || r.data.name, datum: datumText(r.data.created_at), top: r.data.top || [], sit: r.data.modus === 'sit' }, 0);
+        const cv = rahmenBild(im, { term: r.data.begriff, artist: r.data.name, owner: besitzer[liste[k].id] || r.data.name, gold: istGold(liste[k].id), datum: datumText(r.data.created_at), top: r.data.top || [], sit: r.data.modus === 'sit' }, 0);
         const blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
         if (!blob) throw new Error('Karte konnte nicht erstellt werden');
         dateien.push({ name: 'Karte-' + String(k + 1).padStart(2, '0') + '-' + dateiTeil(r.data.begriff) + '-' + dateiTeil(r.data.name) + '.png', data: new Uint8Array(await blob.arrayBuffer()) });
@@ -3555,7 +4486,7 @@
       const r = await db().from('quiz_bilder').select('img,name,begriff,top,modus,created_at').eq('id', e.id).single();
       if (r.error) throw r.error;
       const im = await bildAlsBild(r.data.img);
-      const cv = rahmenBild(im, { term: r.data.begriff, artist: r.data.name, owner: e.n || Rm.name, datum: datumText(r.data.created_at), top: r.data.top || [], sit: r.data.modus === 'sit' }, 0);
+      const cv = rahmenBild(im, { term: r.data.begriff, artist: r.data.name, owner: e.n || Rm.name, gold: istGold(e.id), datum: datumText(r.data.created_at), top: r.data.top || [], sit: r.data.modus === 'sit' }, 0);
       const blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
       if (!blob) throw new Error('Bild konnte nicht erstellt werden');
       const url = URL.createObjectURL(blob);
@@ -3577,7 +4508,7 @@
     const ich = A.konto[Rm.sid] || 0;
     const b = A.liste[A.k];
     if (btnAukBeenden.textContent !== 'Wirklich?') btnAukBeenden.textContent = istHost() ? 'Beenden' : 'Verlassen';
-    aukInfoEl.textContent = A.vor ? 'Alle Bilder im Überblick' : A.fertig ? (A.modus === 'zufall' ? 'Bilder verteilt' : 'Auktion beendet') : (b ? 'Bild ' + (A.k + 1) + ' von ' + A.liste.length : 'Gleich geht’s los …');
+    aukInfoEl.textContent = A.vor ? 'Bild des Abends' : A.fertig ? (A.modus === 'zufall' ? 'Bilder verteilt' : 'Auktion beendet') : (b ? 'Bild ' + (A.k + 1) + ' von ' + A.liste.length : 'Gleich geht’s los …');
 
     // Bild
     const bildBox = $('aukBild');
@@ -3586,10 +4517,10 @@
     if (b && !A.fertig && !A.vor) {
       const src = A.cache[b.id];
       if (src) {
-        if (aukImg.dataset.id !== b.id) { aukImg.src = src; aukImg.dataset.id = b.id; }
-        aukImg.hidden = false;
-      } else { aukImg.hidden = true; }
-      aukBildInfo.textContent = 'Gezeichnet von ' + b.name + ' · Gesucht war: ' + b.begriff + (src ? '' : ' (Bild lädt …)');
+        if (aukImg.dataset.id !== b.id) { aukImg.src = src; aukImg.dataset.id = b.id; aukFilmStarten(b, src); }
+        aukImg.hidden = !!A.film;
+      } else { aukImg.hidden = true; aukFilmStoppen(); }
+      aukBildInfo.textContent = (istGold(b.id) ? 'Bild des Abends · ' : '') + 'Gezeichnet von ' + b.name + ' · Gesucht war: ' + b.begriff + (src ? '' : ' (Bild lädt …)');
     }
 
     // Gebotsbereich
@@ -3601,15 +4532,15 @@
       else if (e && e.s) aukHochEl.textContent = 'Zuschlag: ' + e.n + ' für ' + e.v + ' P.';
       else if (e) aukHochEl.textContent = 'Kein Gebot – das Bild bleibt unverkauft';
       else aukHochEl.textContent = '';
-      const meine = aukGewonnen(Rm.sid), voll = meine >= A.max;
-      aukKontoEl.textContent = 'Deine Punkte: ' + ich + ' · Bilder: ' + meine + ' von höchstens ' + A.max + (voll ? ' (Limit erreicht)' : '') + (A.hochSid === Rm.sid && A.laeuft ? ' · du führst' : '');
+      const meine = aukGewonnen(Rm.sid);
+      aukKontoEl.textContent = 'Deine Punkte: ' + ich + ' · Bilder: ' + meine + (A.hochSid === Rm.sid && A.laeuft ? ' · du führst' : '');
       AUK_SCHRITTE.forEach(function (s) {
         const btn = $(s[0]);
-        btn.disabled = !A.laeuft || A.hoch + s[1] > ich || voll;
+        btn.disabled = !A.laeuft || A.hoch + s[1] > ich;
         btn.textContent = '+' + s[1];
       });
-      $('btnBieten').disabled = !A.laeuft || voll;
-      aukSumme.disabled = !A.laeuft || voll;
+      $('btnBieten').disabled = !A.laeuft;
+      aukSumme.disabled = !A.laeuft;
     }
 
     // Punktestand aller
@@ -3619,6 +4550,7 @@
       const c = document.createElement('span');
       c.className = 'chip' + (p.sid === Rm.sid ? ' ich' : '');
       c.textContent = p.name + ': ' + (A.konto[p.sid] || 0);
+      if (!A.fertig) kickKnopf(c, p.sid, p.name);
       aukSpielerEl.appendChild(c);
     });
 
@@ -3690,10 +4622,12 @@
     const liste = Sp.spieler.map(function (p) { return { n: p.name, p: G.punkte[p.sid] || 0, sid: p.sid }; });
     liste.sort(function (a, b) { return b.p - a.p; });
     el.innerHTML = '';
+    el.appendChild(tonKnopf());
     liste.forEach(function (r, k) {
       const c = document.createElement('span');
       c.className = 'chip' + (r.sid === Rm.sid ? ' ich' : '');
       c.textContent = (k + 1) + '. ' + r.n + ' ' + r.p;
+      kickKnopf(c, r.sid, r.n);
       el.appendChild(c);
     });
   }
@@ -3933,6 +4867,7 @@
       const c = document.createElement('span');
       c.className = 'chip' + (p.sid === Rm.sid ? ' ich' : '');
       c.textContent = p.name + ' · ' + n + (Sit.stat.ok && Sit.stat.ok[p.sid] ? ' ✓' : '');
+      kickKnopf(c, p.sid, p.name);
       sitStatusEl.appendChild(c);
     });
     const fertig = !!(Sit.stat.ok && Sit.stat.ok[Rm.sid]);
@@ -3978,7 +4913,7 @@
     for (let t = 0; t < n; t++) runden.push({ modus: 'zeichnen', name: 'The World of Gruppe 1', nr: Math.floor(t / spieler.length) + 1, von: Sit.runden, zeit: Sit.zeit, versuche: SIT_VERSUCHE, sit: true });
     Sp.spieler = spieler;
     G.runden = runden; G.terms = terms;
-    G.i = 0; G.ergebnis = []; G.weg = {}; G.termFuer = {};
+    G.i = 0; G.ergebnis = []; G.weg = {}; G.termFuer = {}; G.stat = {}; G.titel = [];
     G.punkte = {};
     spieler.forEach(function (p) { G.punkte[p.sid] = 0; });
     sitMeldungEl.textContent = '';
@@ -4016,12 +4951,43 @@
     });
     const liste = mischen(Array.from(mp.values()));
     liste.forEach(function (e, k) { e.id = k; });
-    G.voteH = { liste: liste, stimmen: {}, laeuft: true };
+    G.voteH = { liste: liste, stimmen: {}, laeuft: true, fertig: {}, endAt: performance.now() + VOTE_ZEIT };
     if (!liste.length) { voteEnde(); return; }
     const kurz = liste.map(function (e) { return { id: e.id, x: e.x }; });
     sendeRaum('vor', { i: G.i, l: kurz, r: VOTE_ZEIT });
     zeigeVote(kurz, VOTE_ZEIT);
     G.voteT = setTimeout(voteEnde, VOTE_ZEIT + 600);     // etwas Puffer für späte Stimmen
+    voteStandSenden();
+  }
+  // Gastgeber: Wer ist fertig? Wer weg ist, auf den wird nicht gewartet.
+  function hostFertig(sid, i, d) {
+    const H = G.voteH;
+    if (!istHost() || !H || !H.laeuft || i !== G.i || !Sp.spieler.some(function (p) { return p.sid === sid; })) return;
+    H.fertig[sid] = !!d;
+    voteStandSenden();
+  }
+  function voteStandSenden() {
+    const H = G.voteH;
+    if (!istHost() || !H || !H.laeuft) return;
+    const da = Sp.spieler.filter(function (p) { return !G.weg[p.sid]; });
+    const m = { i: G.i, n: da.filter(function (p) { return H.fertig[p.sid]; }).length, von: da.length };
+    sendeRaum('vstand', m);
+    voteStand(m);
+    if (m.n >= m.von) { clearTimeout(G.voteT); G.voteT = setTimeout(voteEnde, 700); }
+    else { clearTimeout(G.voteT); G.voteT = setTimeout(voteEnde, Math.max(0, H.endAt - performance.now()) + 600); }
+  }
+  function voteStand(m) {
+    if (!G.vote) return;
+    G.vote.n = +m.n || 0; G.vote.von = +m.von || 0;
+    voteRender();
+  }
+  function voteFertig() {
+    const V = G.vote;
+    if (!V || !V.laeuft) return;
+    V.fertig = !V.fertig;
+    if (istHost()) hostFertig(Rm.sid, G.i, V.fertig);
+    else sendeRaum('vfertig', { i: G.i, d: V.fertig ? 1 : 0 });
+    if (G.vote) voteRender();
   }
 
   function hostStimme(sid, i, id) {
@@ -4058,6 +5024,7 @@
     const top = mitNamen.filter(function (r) { return r.v > 0; }).slice(0, 3).map(function (r) { return { x: r.x, n: r.n }; });
     const m = { i: G.i, res: res.slice(0, 10), top: top, p: G.punkte, pr: G.rundePunkte };
     sendeRaum('vErg', m);
+    standMerken(G.i + 1);
     zeigeVoteErgebnis(m);
     G.weiter = setTimeout(naechste, VOTE_ERG);
   }
@@ -4087,8 +5054,12 @@
     const V = G.vote;
     if (!V) return;
     voteInfoEl.textContent = V.laeuft
-      ? 'Du hast noch ' + (VOTE_STIMMEN - V.meine.size) + ' von ' + VOTE_STIMMEN + ' Stimmen. Eigene Vorschläge sind gesperrt, alle Vorschläge sind anonym.'
+      ? 'Du hast noch ' + (VOTE_STIMMEN - V.meine.size) + ' von ' + VOTE_STIMMEN + ' Stimmen. Eigene Vorschläge sind gesperrt, alle Vorschläge sind anonym. Weiter geht es, sobald alle fertig sind' + (V.von ? ' (' + V.n + ' von ' + V.von + ')' : '') + '.'
       : 'Abstimmung beendet – Ergebnis gleich …';
+    const bf = $('btnVoteFertig'), ft = V.fertig ? '✓ Fertig – doch noch ändern?' : 'Fertig';
+    bf.hidden = !V.laeuft;
+    if (bf.textContent !== ft) bf.textContent = ft;
+    drawRough(bf);
     const st = voteListeEl.scrollTop;
     voteListeEl.innerHTML = '';
     V.liste.forEach(function (e) {
@@ -4097,7 +5068,7 @@
       b.type = 'button';
       b.className = 'vote-item' + (an ? ' an' : '');
       b.textContent = (an ? '✓ ' : '') + e.x;
-      b.disabled = e.own || !V.laeuft || (!an && V.meine.size >= VOTE_STIMMEN);
+      b.disabled = e.own || !V.laeuft || V.fertig || (!an && V.meine.size >= VOTE_STIMMEN);
       b.addEventListener('click', function () { stimme(e.id); });
       voteListeEl.appendChild(b);
     });
@@ -4105,7 +5076,7 @@
   }
   function stimme(id) {
     const V = G.vote;
-    if (!V || !V.laeuft) return;
+    if (!V || !V.laeuft || V.fertig) return;
     const e = V.liste.find(function (l) { return l.id === id; });
     if (!e || e.own) return;
     if (V.meine.has(id)) V.meine.delete(id);
@@ -4125,6 +5096,7 @@
     voteLayer.hidden = false;
     voteTitelEl.textContent = 'Ergebnis der Abstimmung';
     voteTimerEl.textContent = '';
+    $('btnVoteFertig').hidden = true;
     voteRichtigEl.textContent = 'Richtig war: ' + (G.endeTerm || '');
     const mein = m.pr && m.pr[Rm.sid];
     voteInfoEl.textContent = mein ? 'Du bekommst in dieser Runde insgesamt ' + mein + ' Punkte.' : '';
@@ -4148,14 +5120,14 @@
   /* ================= Verdrahtung ================= */
   function initSpiel() {
     // handgezeichnete Ränder
-    [['regelnBox', '#f6eedb', 2.2], ['btnRegelnZurueck', NORMAL, 2], ['btnStarten', '#e3cfa6', 2.2],
+    [['regelnBox', '#f6eedb', 2.2], ['btnRegelnZurueck', NORMAL, 2], ['btnStarten', '#e3cfa6', 2.2], ['btnZurueck', '#e3cfa6', 2.2],
      ['btnBegriffe', NORMAL, 1.9], ['btnRegeln', NORMAL, 1.9], ['btnEinladen', NORMAL, 1.9], ['btnRaeume', NORMAL, 1.9], ['btnRaumLoeschen', NORMAL, 1.9], ['btnNameAendern', NORMAL, 1.9], ['btnName', '#e3cfa6', 2.1], ['nameWrap', '#fffaf0'], ['btnAdminZeigen', NORMAL, 1.9], ['btnAdminZurueck', NORMAL, 1.9],
      ['loginBox', '#f6eedb', 2.2], ['mailWrap', '#fffaf0'], ['pwWrap', '#fffaf0'], ['btnLogin', '#e3cfa6', 2.1], ['btnLoginLokal', NORMAL, 2.1],
      ['raumBox', '#f6eedb', 2.2], ['btnRaeumeZurueck', NORMAL, 2], ['btnRaumNeu', '#e3cfa6', 2.1], ['codeWrap', '#fffaf0'],
      ['btnBeitreten', '#e3cfa6', 2.1], ['btnAbmelden', '#e2b9a2', 2.1],
      ['btnZoom', NORMAL, 1.9], ['btnAlles', '#e2b9a2', 1.9],
-     ['btnBeenden', NORMAL, 2], ['begriffBox', '#f6eedb', 2.2], ['zeichenRahmen', '#f6eedb', 2.2], ['werkzeuge', '#f6eedb', 2],
-     ['ratenWrap', '#fffaf0'], ['btnRaten', '#e3cfa6', 2.1],
+     ['btnBeenden', NORMAL, 2], ['btnPause', NORMAL, 2], ['btnWeiter', '#e3cfa6', 2.2], ['begriffBox', '#f6eedb', 2.2], ['zeichenRahmen', '#f6eedb', 2.2], ['werkzeuge', '#f6eedb', 2],
+     ['ratenWrap', '#fffaf0'], ['btnRaten', '#e3cfa6', 2.1], ['btnEmo', NORMAL, 2.1], ['btnVoteFertig', '#e3cfa6', 2.1],
      ['endeBox', '#f6eedb', 2.2], ['btnNochmal', '#e3cfa6', 2.1], ['btnAukStart', '#e3cfa6', 2.1], ['btnZufall', '#e3cfa6', 2.1], ['btnAlleBilder', '#e3cfa6', 2.1], ['btnAlleBilder2', '#e3cfa6', 2.1],
      ['aukBild', '#f6eedb', 2.2], ['aukGebot', '#f6eedb', 2.2], ['aukErgebnisBox', '#f6eedb', 2.2], ['aukWrap', '#fffaf0'],
      ['btnAukBeenden', NORMAL, 2], ['btnSitZurueck', NORMAL, 2], ['sitBox', '#f6eedb', 2.2], ['sitWrap', '#fffaf0'],
@@ -4174,6 +5146,7 @@
 
     // Lobby
     $('btnStarten').addEventListener('click', starten);
+    $('btnZurueck').addEventListener('click', zurueckInsSpiel);
     btnBegriffe.addEventListener('click', function () { zeigeSeite('canvas'); });
     $('btnRegeln').addEventListener('click', function () { zeigeSeite('regeln'); });
     $('btnRegelnZurueck').addEventListener('click', function () { zeigeSeite('lobby'); });
@@ -4230,6 +5203,7 @@
     });
     $('btnNochmal').addEventListener('click', function () { Sp.aktiv = false; zeigeSeite('lobby'); });
     aukVerdrahten();
+    $('btnVoteFertig').addEventListener('click', voteFertig);
     sitVerdrahten();
     baueSpielmodus();
 
@@ -4247,10 +5221,14 @@
     $('btnAbmelden').addEventListener('click', abmelden);
     $('btnRaumNeu').addEventListener('click', raumErstellen);
     $('btnBeitreten').addEventListener('click', function () { beitreten(codeEin.value); });
-    function nameAbschliessen() {                                                 // NEU NAME!
+    async function nameAbschliessen() {                                                 // NEU NAME!
       const n = $('nameEin').value.replace(/\s+/g, ' ').trim().slice(0, 20);      // NEU NAME!
       if (!n) { $('nameEin').focus(); return; }                                   // NEU NAME!
       try { sessionStorage.setItem('quiz-name', n); } catch (e) { /* egal */ }    // NEU NAME!
+      if (Rm.alt && norm(n) === norm(Rm.alt.name)) {      // gleicher Name: aus dem anderen Tab übernehmen
+        const alt = Rm.alt; Rm.alt = null;
+        if (await sidSperren(alt.sid, true)) sidSetzen(alt.sid);
+      }
       nachLogin(Rm.user, n);                                                      // NEU NAME!
       }                                                                           // NEU NAME!
     codeEin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); beitreten(codeEin.value); } });
@@ -4277,13 +5255,16 @@
   // Einladungslink (…#raum=ABC123) merken
 const hm = /#raum=([A-Za-z0-9]{5,8})/.exec(location.hash || '');
 if (hm) Rm.auto = hm[1].toUpperCase();
-else { try { Rm.auto = (sessionStorage.getItem('quiz-raum') || '').toUpperCase(); } catch (e) { /* egal */ } }
 
 if (konfiguriert()) {
     (async function () {
       zeigeSeite('login');
       loginLaden.hidden = false;
       loginLaden.textContent = 'Verbindung wird hergestellt …';
+
+      // 0) War ich gerade schon hier? (Neu geladen, Browser geschlossen, Link noch einmal geöffnet)
+      await sidKlaeren(Rm.auto);
+      if (!Rm.auto) { try { Rm.auto = (sessionStorage.getItem('quiz-raum') || '').toUpperCase(); } catch (e) { /* egal */ } }
 
       // 1) Bestehende Session?
       let session = null;
@@ -4320,6 +5301,7 @@ if (konfiguriert()) {
         loginLaden.hidden = true;
         loginForm.hidden = true;
         $('nameBlock').hidden = false;
+        if (Rm.alt) $('nameEin').value = Rm.alt.name;
         $('nameEin').focus();       
       }                                               // NEU ENDE!
 
