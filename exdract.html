@@ -1501,7 +1501,9 @@
     { id: 'pantomime', name: 'Pantomime', verb: 'spielt Pantomime', ich: 'spielst Pantomime' }
   ];
   const MAX_RUNDEN = 20;
-  const ZEITEN = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];   // Sekunden, für alle Modi bis 60
+  const ZEITEN = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 75, 90, 105, 120, 150, 180];   // Sekunden
+  const ZEIT_MAX = { erklaeren: 120, zeichnen: 180, pantomime: 60 };      // längste Zeit je Modus
+  function zeitenFuer(modus) { return ZEITEN.filter(function (z) { return z <= ZEIT_MAX[modus]; }); }
   const VERSUCHE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, null];   // null = unbegrenzt
 
   let einst = {
@@ -1519,7 +1521,7 @@
           einst[m.id] = {
             an: !!v.an,
             runden: klemme(Math.round(+v.runden) || 3, 1, MAX_RUNDEN),
-            zeit: ZEITEN.indexOf(+v.zeit) >= 0 ? +v.zeit : 30,
+            zeit: zeitenFuer(m.id).indexOf(+v.zeit) >= 0 ? +v.zeit : 30,
             versuche: VERSUCHE.indexOf(v.versuche) >= 0 ? v.versuche : 5
           };
         }
@@ -1544,7 +1546,7 @@
   function schritt(modus, feld, richtung) {
     const s = einst[modus];
     if (feld === 'runden') s.runden = klemme(s.runden + richtung, 1, MAX_RUNDEN);
-    if (feld === 'zeit') s.zeit = ZEITEN[klemme(ZEITEN.indexOf(s.zeit) + richtung, 0, ZEITEN.length - 1)];
+    if (feld === 'zeit') { const zt = zeitenFuer(modus); s.zeit = zt[klemme(zt.indexOf(s.zeit) + richtung, 0, zt.length - 1)]; }
     if (feld === 'versuche') s.versuche = VERSUCHE[klemme(VERSUCHE.indexOf(s.versuche) + richtung, 0, VERSUCHE.length - 1)];
     speichereEinst();
     zeigeModi();
@@ -1610,7 +1612,7 @@
       ui.minus.runden.disabled = s.runden <= 1;
       ui.plus.runden.disabled = s.runden >= MAX_RUNDEN;
       ui.minus.zeit.disabled = s.zeit <= ZEITEN[0];
-      ui.plus.zeit.disabled = s.zeit >= ZEITEN[ZEITEN.length - 1];
+      ui.plus.zeit.disabled = s.zeit >= ZEIT_MAX[m.id];
       ui.minus.versuche.disabled = s.versuche === 1;
       ui.plus.versuche.disabled = s.versuche === null;
     });
