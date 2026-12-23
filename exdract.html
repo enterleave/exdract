@@ -427,6 +427,7 @@
     <div class="sitEinst schmal" id="sitEinst" hidden></div>
     <div class="modi schmal" id="modi"></div>
     <div class="quellen schmal" id="quellen"></div>
+    <p class="raumtext schmal" id="rundenHinweis" style="text-align:center;opacity:.75;font-size:13px">Eine Runde: Jede Person ist einmal dran (bei 4 Spielern und 2 Runden sind es 8 Züge).</p>
     <p class="meldung mitig schmal" id="modiHinweis" aria-live="polite"></p>
     <div class="aktionen schmal">
       <button class="feld" id="btnStarten" type="button">Starten</button>
@@ -628,6 +629,7 @@
     <div class="aktionen schmal">
       <button class="feld" id="btnAukStart" type="button" hidden>Bilder versteigern</button>
       <button class="feld" id="btnZufall" type="button" hidden>Bilder zufällig verteilen</button>
+      <button class="feld" id="btnAlleBilder" type="button" hidden>Alle Bilder herunterladen (ZIP)</button>
     </div>
     <div class="aktionen schmal">
       <button class="feld" id="btnNochmal" type="button">Zur Lobby</button>
@@ -642,7 +644,7 @@
     </div>
     <div class="box schmal rough-host" id="sitBox">
       <p class="raumtext" id="sitText"></p>
-      <div class="eingabe rough-host" id="sitWrap" style="margin-top:12px"><input id="sitFeld" type="text" maxlength="120" placeholder="z. B. Gunnis Upload ist schon wieder bei 56kbit/s" autocomplete="off"></div>
+      <div class="eingabe rough-host" id="sitWrap" style="margin-top:12px"><input id="sitFeld" type="text" maxlength="120" placeholder="z. B. Gunni's Upload ist schon wieder bei 56 kbit/s" autocomplete="off"></div>
       <button class="feld" id="btnSitAdd" type="button" style="margin-top:10px">Hinzufügen</button>
       <div class="sitListe" id="sitListe"></div>
       <p class="meldung" id="sitMeldung" aria-live="polite"></p>
@@ -660,7 +662,7 @@
     <div class="rundenkopf schmal">
       <button class="feld klein" id="btnAukBeenden" type="button">Verlassen</button>
       <div class="rundenInfo" id="aukInfo"></div>
-      <div class="timer klein" id="aukTimer">00:30</div>
+      <div class="timer klein" id="aukTimer">00:10</div>
     </div>
     <div class="box schmal rough-host aukBild" id="aukBild" hidden>
       <img id="aukImg" alt="Gezeichnetes Bild" hidden>
@@ -689,6 +691,7 @@
     </div>
     <div class="spieler schmal" id="aukSpieler"></div>
     <div class="aktionen schmal" id="aukAktionen" hidden>
+      <button class="feld" id="btnAlleBilder2" type="button" hidden>Alle Bilder herunterladen (ZIP)</button>
       <button class="feld" id="btnAukLobby" type="button">Zur Lobby</button>
     </div>
   </section>
@@ -727,8 +730,8 @@
   // Zeichnen live senden: ungefähr so viele Nachrichten pro Sekunde insgesamt (Supabase Free: 100/s, Pro: 500/s)
   const EVENTS_ZEICHNEN = 60;
   // Auktion (Millisekunden)
-  const AUK_ZEIT = 30000;    // Zeit pro Bild
-  const AUK_NACH = 10000;    // Gebot in den letzten 10 s setzt die Restzeit auf 10 s
+  const AUK_ZEIT = 10000;    // Zeit pro Bild
+  const AUK_NACH = 5000;     // Gebot in den letzten 5 s setzt die Restzeit auf 5 s
   const AUK_PAUSE = 5000;    // Pause nach dem Zuschlag
   // Spielmodus „Situationen“
   const P_SIT = 60;          // Punkte für eine richtig erratene Situation (alle, die sie erraten)
@@ -2008,11 +2011,14 @@
     aktiv.forEach(function (m) {
       const s = einst[m.id];
       for (let r = 1; r <= s.runden; r++) {
-        runden.push({ modus: m.id, name: m.name, nr: r, von: s.runden, zeit: s.zeit, versuche: s.versuche });
+        // Eine Runde: Jede Person kommt einmal dran (der Reihe nach)
+        for (let k = 0; k < spieler.length; k++) {
+          runden.push({ modus: m.id, name: m.name, nr: r, von: s.runden, zeit: s.zeit, versuche: s.versuche });
+        }
       }
     });
     if (runden.length > pool.length) {
-      modiHinweis.textContent = 'Zu wenige Begriffe: ' + runden.length + ' Runden brauchen ' + runden.length + ' verschiedene Begriffe (vorhanden: ' + pool.length + ').';
+      modiHinweis.textContent = 'Zu wenige Begriffe: ' + runden.length + ' Züge (Runden × Spieler) brauchen ' + runden.length + ' verschiedene Begriffe (vorhanden: ' + pool.length + '). Wähle weitere Pools oder weniger Runden.';
       return;
     }
     modiHinweis.textContent = '';
@@ -3043,6 +3049,7 @@
     hint.textContent = '';
     if (!G.zahlZ) return;
     $('btnZufall').hidden = true;
+    $('btnAlleBilder').hidden = true;
     if (!istHost()) { hint.textContent = 'Danach werden die gezeichneten Bilder versteigert oder verlost – der Gastgeber entscheidet.'; return; }
     hint.textContent = 'Bilder werden gespeichert …';
     const pruefen = async function (n) {
@@ -3055,6 +3062,8 @@
         drawRough(btn);
         $('btnZufall').hidden = false;
         drawRough($('btnZufall'));
+        $('btnAlleBilder').hidden = !Rm.admin;
+        drawRough($('btnAlleBilder'));
         hint.textContent = '';
       }
       if (liste.length < G.zahlZ && n < 6) A.bereitT = setTimeout(function () { pruefen(n + 1); }, 2500);
@@ -3283,6 +3292,81 @@
     aukSumme.value = '';
   }
 
+  const dateiTeil = function (t) { return String(t).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'Bild'; };
+
+  // Kleiner ZIP-Schreiber (ohne Kompression, PNGs sind schon komprimiert)
+  const CRC_TAB = (function () {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(u8) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < u8.length; i++) c = CRC_TAB[(c ^ u8[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipBauen(dateien) {            // dateien: [{ name, data: Uint8Array }]
+    const enc = new TextEncoder(), teile = [], zentral = [];
+    const dt = new Date();
+    const dosT = (dt.getHours() << 11) | (dt.getMinutes() << 5) | (dt.getSeconds() >> 1);
+    const dosD = ((dt.getFullYear() - 1980) << 9) | ((dt.getMonth() + 1) << 5) | dt.getDate();
+    let off = 0;
+    dateien.forEach(function (f) {
+      const n = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, dosT, true); lh.setUint16(12, dosD, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, sz, true); lh.setUint32(22, sz, true); lh.setUint16(26, n.length, true); lh.setUint16(28, 0, true);
+      teile.push(new Uint8Array(lh.buffer), n, f.data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, dosT, true); ch.setUint16(14, dosD, true); ch.setUint32(16, crc, true);
+      ch.setUint32(20, sz, true); ch.setUint32(24, sz, true); ch.setUint16(28, n.length, true); ch.setUint32(42, off, true);
+      zentral.push(new Uint8Array(ch.buffer), n);
+      off += 30 + n.length + sz;
+    });
+    let zs = 0;
+    zentral.forEach(function (z) { zs += z.length; });
+    const ende = new DataView(new ArrayBuffer(22));
+    ende.setUint32(0, 0x06054b50, true); ende.setUint16(8, dateien.length, true); ende.setUint16(10, dateien.length, true);
+    ende.setUint32(12, zs, true); ende.setUint32(16, off, true);
+    return new Blob(teile.concat(zentral, [new Uint8Array(ende.buffer)]), { type: 'application/zip' });
+  }
+
+  // Admin: alle Karten dieses Spiels als ZIP. Besitzer = wie versteigert/verlost (solange die Auktion noch offen ist), sonst der Zeichner.
+  let zipLaeuft = false;
+  async function alleBilderHerunterladen(statusEl, btn) {
+    if (!Rm.admin || !db() || zipLaeuft) return;
+    zipLaeuft = true; btn.disabled = true;
+    try {
+      statusEl.textContent = 'Lade Bildliste …';
+      const liste = await ladeBilderListe();
+      if (!liste.length) { statusEl.textContent = 'Keine gespeicherten Bilder gefunden.'; return; }
+      const besitzer = {};
+      A.liste.forEach(function (b, i) { const e = A.res[i]; if (e && e.s) besitzer[b.id] = e.n; });
+      const dateien = [];
+      for (let k = 0; k < liste.length; k++) {
+        statusEl.textContent = 'Erzeuge Karte ' + (k + 1) + ' von ' + liste.length + ' …';
+        const r = await db().from('quiz_bilder').select('img,name,begriff,top,modus,created_at').eq('id', liste[k].id).single();
+        if (r.error) throw r.error;
+        const im = await bildAlsBild(r.data.img);
+        const cv = rahmenBild(im, { term: r.data.begriff, artist: r.data.name, owner: besitzer[liste[k].id] || r.data.name, datum: datumText(r.data.created_at), top: r.data.top || [], sit: r.data.modus === 'sit' }, 0);
+        const blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+        if (!blob) throw new Error('Karte konnte nicht erstellt werden');
+        dateien.push({ name: 'Karte-' + String(k + 1).padStart(2, '0') + '-' + dateiTeil(r.data.begriff) + '-' + dateiTeil(r.data.name) + '.png', data: new Uint8Array(await blob.arrayBuffer()) });
+      }
+      const url = URL.createObjectURL(zipBauen(dateien));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'Trading-Cards-' + (Rm.code || 'Raum') + '.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+      statusEl.textContent = dateien.length + ' Karten heruntergeladen.';
+    } catch (e) {
+      statusEl.textContent = 'Download fehlgeschlagen: ' + fehlerText(e);
+    }
+    zipLaeuft = false; btn.disabled = false;
+  }
+
   // Das Bild wird erst jetzt mit Rahmen und dem Namen der besitzenden Person gerendert
   async function bildHerunterladen(e, btn) {
     if (!e || e.s !== Rm.sid || !db()) return;
@@ -3296,7 +3380,7 @@
       if (!blob) throw new Error('Bild konnte nicht erstellt werden');
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const sauber = function (t) { return String(t).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'Bild'; };
+      const sauber = dateiTeil;
       a.href = url;
       a.download = 'Trading-Card-' + sauber(r.data.begriff) + '-' + sauber(r.data.name) + '.png';
       document.body.appendChild(a); a.click(); a.remove();
@@ -3360,6 +3444,8 @@
     // Ende: Ergebnis und Downloads
     aukErgBox.hidden = !A.fertig;
     $('aukAktionen').hidden = !A.fertig;
+    $('btnAlleBilder2').hidden = !(A.fertig && Rm.admin);
+    drawRough($('btnAlleBilder2'));
     btnAukBeenden.hidden = A.fertig;
     if (A.fertig && !aukErgBox._fertig) {
       aukErgBox._fertig = true;
@@ -3397,6 +3483,8 @@
     aukSumme.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); bieten(aukSumme.value); } });
     $('btnAukStart').addEventListener('click', auktionStarten);
     $('btnZufall').addEventListener('click', bilderVerlosen);
+    $('btnAlleBilder').addEventListener('click', function () { alleBilderHerunterladen($('endeHinweis'), $('btnAlleBilder')); });
+    $('btnAlleBilder2').addEventListener('click', function () { aukKeineEl.hidden = false; alleBilderHerunterladen(aukKeineEl, $('btnAlleBilder2')); });
     $('btnAukLobby').addEventListener('click', function () { Sp.aktiv = false; zeigeSeite('lobby'); });
     let bereit = false, tm = null;
     btnAukBeenden.addEventListener('click', function () {
@@ -3547,11 +3635,16 @@
   const sitFeld = $('sitFeld'), sitListeEl = $('sitListe'), sitStatusEl = $('sitStatus'), sitMeldungEl = $('sitMeldung');
   const btnSitLos = $('btnSitLos'), btnSitFertig = $('btnSitFertig'), btnSitAdd = $('btnSitAdd');
 
+  // Pro Person so viele Situationen wie nötig (mindestens SIT_MAX_PRO), damit jede Runde für alle reicht
+  const sitMax = function () { return Math.max(SIT_MAX_PRO, Sit.runden); };
+  // Benötigt werden Runden × Spieler Situationen (jede Person zeichnet pro Runde einmal)
+  const sitBedarf = function () { return Sit.runden * Math.max(1, Sp.spieler.filter(function (p) { return !G.weg[p.sid]; }).length); };
+
   function sitSauber(l) {
     const out = [];
     (Array.isArray(l) ? l : []).forEach(function (t) {
       t = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 120);
-      if (t && out.length < SIT_MAX_PRO && !out.some(function (o) { return o.toLowerCase() === t.toLowerCase(); })) out.push(t);
+      if (t && out.length < sitMax() && !out.some(function (o) { return o.toLowerCase() === t.toLowerCase(); })) out.push(t);
     });
     return out;
   }
@@ -3618,7 +3711,7 @@
   function sitHinzu() {
     const t = sitFeld.value.replace(/\s+/g, ' ').trim().slice(0, 120);
     if (!t) { sitFeld.focus(); return; }
-    if (Sit.meine.length >= SIT_MAX_PRO) { sitMeldungEl.textContent = 'Du kannst höchstens ' + SIT_MAX_PRO + ' Situationen eingeben.'; return; }
+    if (Sit.meine.length >= sitMax()) { sitMeldungEl.textContent = 'Du kannst höchstens ' + sitMax() + ' Situationen eingeben.'; return; }
     if (Sit.meine.some(function (o) { return o.toLowerCase() === t.toLowerCase(); })) { sitMeldungEl.textContent = 'Das hast du schon eingegeben.'; return; }
     sitMeldungEl.textContent = '';
     Sit.meine.push(t);
@@ -3648,7 +3741,7 @@
       row.append(s, b);
       sitListeEl.appendChild(row);
     });
-    btnSitAdd.disabled = Sit.meine.length >= SIT_MAX_PRO;
+    btnSitAdd.disabled = Sit.meine.length >= sitMax();
     // Status aller
     sitStatusEl.innerHTML = '';
     let summe = 0;
@@ -3664,14 +3757,14 @@
     const fertig = !!(Sit.stat.ok && Sit.stat.ok[Rm.sid]);
     btnSitFertig.textContent = fertig ? 'Doch noch ändern' : 'Fertig';
     drawRough(btnSitFertig);
-    $('sitText').textContent = 'Gib Situationen, Sätze oder Beschreibungen ein, die gezeichnet und erraten werden sollen (z. B. „Ein Pinguin fährt Skateboard“). Höchstens ' + SIT_MAX_PRO + ' pro Person. Gespielt werden ' + Sit.runden + ' Runden à ' + Sit.zeit + ' s. Wer zeichnet, kennt nur die Situation, nicht, von wem sie ist.';
+    $('sitText').textContent = 'Gib Situationen, Sätze oder Beschreibungen ein, die gezeichnet und erraten werden sollen (z. B. „Gunnis Upload ist schon wieder bei 28 kbit/s“). Höchstens ' + sitMax() + ' pro Person. Gespielt werden ' + Sit.runden + (Sit.runden === 1 ? ' Runde' : ' Runden') + ' à ' + Sit.zeit + ' s, in jeder Runde zeichnet jede Person einmal – es werden also ' + sitBedarf() + ' Situationen gebraucht. Wer zeichnet, kennt nur die Situation, nicht, von wem sie ist.';
     btnSitLos.hidden = !istHost();
     if (istHost()) {
-      btnSitLos.textContent = 'Spiel starten (' + summe + ' / ' + Sit.runden + ' Situationen)';
-      btnSitLos.disabled = summe < Sit.runden;
+      btnSitLos.textContent = 'Spiel starten (' + summe + ' / ' + sitBedarf() + ' Situationen)';
+      btnSitLos.disabled = summe < sitBedarf();
       drawRough(btnSitLos);
     } else {
-      $('sitWarte').textContent = 'Der Gastgeber startet das Spiel, sobald genug Situationen da sind (' + summe + ' von mindestens ' + Sit.runden + ').';
+      $('sitWarte').textContent = 'Der Gastgeber startet das Spiel, sobald genug Situationen da sind (' + summe + ' von mindestens ' + sitBedarf() + ').';
     }
   }
 
@@ -3688,7 +3781,7 @@
         if (!gesehen.has(k)) { gesehen.add(k); pool.push({ sid: p.sid, t: t }); }
       });
     });
-    const n = Sit.runden;
+    const n = Sit.runden * spieler.length;
     if (pool.length < n) { sitMeldungEl.textContent = 'Es fehlen noch ' + (n - pool.length) + ' Situationen.'; return; }
     mischen(pool);
     // Wer zeichnet, bekommt möglichst keine eigene Situation
@@ -3701,7 +3794,7 @@
       terms.push(pool[idx].t);
     }
     const runden = [];
-    for (let r = 1; r <= n; r++) runden.push({ modus: 'zeichnen', name: 'The World of Gruppe 1', nr: r, von: n, zeit: Sit.zeit, versuche: SIT_VERSUCHE, sit: true });
+    for (let t = 0; t < n; t++) runden.push({ modus: 'zeichnen', name: 'The World of Gruppe 1', nr: Math.floor(t / spieler.length) + 1, von: Sit.runden, zeit: Sit.zeit, versuche: SIT_VERSUCHE, sit: true });
     Sp.spieler = spieler;
     G.runden = runden; G.terms = terms;
     G.i = 0; G.ergebnis = []; G.weg = {}; G.termFuer = {};
@@ -3882,7 +3975,7 @@
      ['btnZoom', NORMAL, 1.9], ['btnAlles', '#e2b9a2', 1.9],
      ['btnBeenden', NORMAL, 2], ['begriffBox', '#f6eedb', 2.2], ['zeichenRahmen', '#f6eedb', 2.2], ['werkzeuge', '#f6eedb', 2],
      ['ratenWrap', '#fffaf0'], ['btnRaten', '#e3cfa6', 2.1],
-     ['endeBox', '#f6eedb', 2.2], ['btnNochmal', '#e3cfa6', 2.1], ['btnAukStart', '#e3cfa6', 2.1], ['btnZufall', '#e3cfa6', 2.1],
+     ['endeBox', '#f6eedb', 2.2], ['btnNochmal', '#e3cfa6', 2.1], ['btnAukStart', '#e3cfa6', 2.1], ['btnZufall', '#e3cfa6', 2.1], ['btnAlleBilder', '#e3cfa6', 2.1], ['btnAlleBilder2', '#e3cfa6', 2.1],
      ['aukBild', '#f6eedb', 2.2], ['aukGebot', '#f6eedb', 2.2], ['aukErgebnisBox', '#f6eedb', 2.2], ['aukWrap', '#fffaf0'],
      ['btnAukBeenden', NORMAL, 2], ['btnSitZurueck', NORMAL, 2], ['sitBox', '#f6eedb', 2.2], ['sitWrap', '#fffaf0'],
      ['btnSitAdd', '#e3cfa6', 2.1], ['btnSitFertig', '#e3cfa6', 2.1], ['btnSitLos', '#e3cfa6', 2.1], ['btnAuk1', '#e3cfa6', 2.1], ['btnAuk5', '#e3cfa6', 2.1], ['btnAuk10', '#e3cfa6', 2.1],
