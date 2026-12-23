@@ -777,7 +777,7 @@
     stateLokal: true,    // true = das Canvas stammt aus dem lokalen Speicher
     admin: false, // nur Admins starten das Spiel und erstellen Räume
     owner: false, // ich habe diesen Raum erstellt (darf ihn löschen)
-    leute: [], sid: Math.random().toString(36).slice(2, 10), notiz: '', notizTimer: null, auto: '', weg: null
+    leute: [], sid: (function () { let x = ''; try { x = sessionStorage.getItem('quiz-sid') || ''; } catch (e) { /* egal */ } if (!/^[a-z0-9]{6,12}$/.test(x)) { x = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('quiz-sid', x); } catch (e) { /* egal */ } } return x; })(), notiz: '', notizTimer: null, auto: '', weg: null
   };
   const Sync = { snap: new Map() };   // zuletzt abgeglichener Stand: id -> JSON
 
@@ -1697,7 +1697,7 @@
     Rm.admin = false;
     $('loginMail').value = ''; $('loginPw').value = '';
     $('nameBlock').hidden = true;
-    try { sessionStorage.removeItem('quiz-name'); } catch (e) { /* egal */ }
+    try { sessionStorage.removeItem('quiz-name'); sessionStorage.removeItem('quiz-raum'); } catch (e) { /* egal */ }
     // Neu starten: erst Name eingeben, dann (anonym) in den Raum – Admins nutzen „Admin-Anmeldung“
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ }
     location.reload();
@@ -1756,7 +1756,7 @@
       if (r.error) { raumNotiz('Beitritt nicht möglich: ' + r.error.message); return; }
       if (r.data === 'gesperrt') { raumNotiz('Zu viele falsche Codes. Bitte warte ein paar Minuten.'); return; }
       if (r.data === 'voll') { raumNotiz('Dieser Raum ist voll (höchstens ' + MAX_SPIELER + ' Mitglieder).'); return; }
-      if (r.data !== true) { raumNotiz('Diesen Raum gibt es nicht. Prüfe den Code.'); return; }
+      if (r.data !== true) { try { sessionStorage.removeItem('quiz-raum'); } catch (e) { /* egal */ } raumNotiz('Diesen Raum gibt es nicht. Prüfe den Code.'); return; }
       await betreten(c, false);
     } catch (e) { raumNotiz('Beitritt nicht möglich: ' + fehlerText(e)); }
   }
@@ -1832,9 +1832,11 @@
       Rm.owner = !!(o && o.data && Rm.user && o.data.owner === Rm.user.id);
     } catch (e) { /* ohne Löschen-Knopf */ }
     raumNotiz('');
+    try { sessionStorage.setItem('quiz-raum', code); } catch (e) { /* egal */ }
     zeigeSeite('lobby');
     presenceSync();
     zeigeLeiste();
+    if (!Sp.aktiv) sendeRaum('hallo');      // Falls ich mitten im Spiel neu geladen habe: Gastgeber schickt den Stand
   }
 
   // Der Admin hat den Raum gelöscht: erst prüfen, ob es ihn wirklich nicht mehr gibt (Nachrichten könnten gefälscht sein)
@@ -1861,6 +1863,7 @@
 
   // Raum verlassen und wieder mit den lokalen Daten arbeiten
   function zuLokal() {
+    try { sessionStorage.removeItem('quiz-raum'); } catch (e) { /* egal */ }
     kanalSchliessen();
     rundeStoppen();
     Sp.aktiv = false;
@@ -1911,6 +1914,7 @@
   }
 
   function empfange(m) {
+    if (m.to && m.to !== Rm.sid) return;       // gezielte Nachricht für jemand anderen
     switch (m.t) {
       case 'b': anwenden(Array.isArray(m.u) ? m.u : [], Array.isArray(m.d) ? m.d : []); break;   // Canvas-Änderung
       case 'start': gastStart(m); break;
@@ -1939,6 +1943,8 @@
       case 'astart': gastAuktion(m); break;
       case 'zuf': gastZufall(m); break;
       case 'raumzu': raumZuPruefen(); break;
+      case 'hallo': hostResume(m.f); break;
+      case 'resume': gastResume(m); break;
       case 'sitstart': gastSit(m); break;
       case 'sitn': case 'sitok': sitHostEmpfang(m); break;
       case 'sits': sitStatusEmpfangen(m); break;
@@ -2064,6 +2070,8 @@
   // Gastgeber: Wer erklärt in Runde i? Reihum, wer weg ist, wird übersprungen.
   function hostRunde() {
     const i = G.i;
+    Object.keys(G.nachzug || {}).forEach(function (sid) { delete G.weg[sid]; });
+    G.nachzug = {};
     const aktive = Sp.spieler.filter(function (p) { return !G.weg[p.sid]; });
     if (aktive.length < 2) { beenden(true, 'Zu wenige Spieler – das Spiel wurde beendet.'); return; }
     let e = null;
@@ -2431,6 +2439,80 @@
     });
     pruefeSpieler();
   }
+  /* ----- Wiedereinstieg nach Neuladen ----- */
+  // Gastgeber: Jemand aus dem laufenden Spiel ist wieder da (gleiche sid) -> aktuellen Stand schicken
+  function hostResume(sid) {
+    if (!istHost() || !Sp.aktiv || !sid || sid === Rm.sid) return;
+    if (!Sp.spieler.some(function (p) { return p.sid === sid; })) return;
+    const basis = { to: sid, ps: Sp.spieler, sp: Sp.spiel, p: G.punkte, i: G.i };
+    if (seite === 'runde') {
+      // Mitten in der Runde: erst ab der nächsten Runde wieder dabei
+      G.weg[sid] = true;
+      G.nachzug = G.nachzug || {}; G.nachzug[sid] = true;
+      sendeRaum('resume', Object.assign(basis, { ph: 'runde', plan: G.runden }));
+      pruefeSpieler();
+    } else if (seite === 'sit') {
+      sendeRaum('resume', Object.assign(basis, { ph: 'sit', runden: Sit.runden, zeit: Sit.zeit, meine: Sit.alle[sid] || [] }));
+      sitStatusSenden();
+    } else if (seite === 'ende') {
+      sendeRaum('resume', Object.assign(basis, { ph: 'ende', e: G.ergebnis, z: G.zahlZ }));
+    } else if (seite === 'auktion' && A.aktiv) {
+      const l = A.liste.map(function (b) { return { id: b.id, runde: b.runde, sid: b.sid, name: b.name, begriff: b.begriff }; });
+      if (A.modus === 'zufall') sendeRaum('resume', Object.assign(basis, { ph: 'zuf', l: l, res: A.res }));
+      else sendeRaum('resume', Object.assign(basis, {
+        ph: 'auk', l: l, konto: A.konto, max: A.max, k: A.k, v: A.hoch, s: A.hochSid, n: A.hochName, fertig: !!A.fertig, res: A.res,
+        r: Math.max(0, Math.round((A.vor ? A.vorEnd : A.endAt) - performance.now())), vor: !!A.vor
+      }));
+    }
+  }
+
+  // Zurückgekehrte Person: Stand vom Gastgeber übernehmen
+  function gastResume(m) {
+    if (istHost() || !Array.isArray(m.ps) || !m.ps.some(function (p) { return p && p.sid === Rm.sid; })) return;
+    if (Sp.aktiv && m.f !== Sp.hostSid) return;
+    const kopf = { f: m.f, ps: m.ps, sp: m.sp };
+    const punkte = (m.p && typeof m.p === 'object') ? m.p : {};
+    if (m.ph === 'runde') {
+      if (!Array.isArray(m.plan)) return;
+      gastStart(Object.assign({ plan: m.plan }, kopf));
+      G.punkte = punkte; G.i = Math.max(0, +m.i || 0);
+      vlInfo.textContent = 'Du bist wieder dabei – ab der nächsten Runde geht es für dich los …';
+    } else if (m.ph === 'sit') {
+      gastSit(Object.assign({ runden: m.runden, zeit: m.zeit }, kopf));
+      G.punkte = punkte;
+      Sit.meine = sitSauber(m.meine);
+      sitZeigen();
+    } else if (m.ph === 'ende') {
+      Sp.aktiv = true; Sp.hostSid = m.f; Sp.spiel = String(m.sp || '').slice(0, 30);
+      Sp.spieler = m.ps.slice(0, MAX_SPIELER).map(function (p) { return { sid: String(p.sid), name: String(p.name || '?').slice(0, 20) }; });
+      G.weg = {}; G.punkte = punkte; G.ergebnis = Array.isArray(m.e) ? m.e : []; G.zahlZ = +m.z || 0;
+      zeigeEnde();
+    } else if (m.ph === 'zuf' || m.ph === 'auk') {
+      Sp.aktiv = true; Sp.hostSid = m.f; Sp.spiel = String(m.sp || '').slice(0, 30);
+      Sp.spieler = m.ps.slice(0, MAX_SPIELER).map(function (p) { return { sid: String(p.sid), name: String(p.name || '?').slice(0, 20) }; });
+      G.weg = {}; G.punkte = punkte;
+      if (m.ph === 'zuf') { gastZufall(m); return; }
+      if (!Array.isArray(m.l)) return;
+      gastAuktion(m);
+      clearInterval(A.timer); A.timer = null;
+      A.vor = false;
+      if (Array.isArray(m.res)) A.res = m.res.map(function (e) { return e ? { id: String(e.id), s: String(e.s || ''), n: String(e.n || '').slice(0, 20), v: +e.v || 0 } : null; });
+      if (m.fertig) {
+        A.laeuft = false; A.fertig = true;
+        if (Array.isArray(m.res)) A.res = m.res.map(function (e) { return e ? { id: String(e.id), s: String(e.s || ''), n: String(e.n || '').slice(0, 20), v: +e.v || 0 } : null; });
+        aukZeigen(); aukTick();
+      } else if (m.vor) {
+        A.vor = true; A.vorEnd = performance.now() + (+m.r || 0);
+        A.timer = setInterval(aukTick, 200);
+        aukZeigen(); aukTick();
+      } else if (+m.k >= 0 && +m.k < A.liste.length) {
+        A.k = +m.k; A.hoch = +m.v || 0; A.hochSid = String(m.s || ''); A.hochName = String(m.n || '').slice(0, 20);
+        A.laeuft = true; A.endAt = performance.now() + (+m.r || 0);
+        aukNeuesBild();
+      }
+    }
+  }
+
   function hostWeg() {
     Rm.weg = null;
     if (!Sp.aktiv || istHost() || Rm.leute.some(function (p) { return p.sid === Sp.hostSid; })) return;
@@ -2793,7 +2875,7 @@
 
   /* ================= Bilder: Sammelkarte mit Weihnachtsrahmen ================= */
   const KARTE_TITEL = 'FACHINFORMATRIX TRADING CARDS | X-Mas Edition';
-  const KARTE_UNTERTITEL = 'FiSi das geschafft haben und Fi AE\'les begann.';
+  const KARTE_UNTERTITEL = 'FiSi das geschafft haben und Fi AE\'les begannt.';
   const datumText = function (iso) {
     let d = iso ? new Date(iso) : new Date();
     if (isNaN(d.getTime())) d = new Date();
@@ -4147,6 +4229,7 @@
   // Einladungslink (…#raum=ABC123) merken
 const hm = /#raum=([A-Za-z0-9]{5,8})/.exec(location.hash || '');
 if (hm) Rm.auto = hm[1].toUpperCase();
+else { try { Rm.auto = (sessionStorage.getItem('quiz-raum') || '').toUpperCase(); } catch (e) { /* egal */ } }
 
 if (konfiguriert()) {
     (async function () {
@@ -4181,8 +4264,8 @@ if (konfiguriert()) {
       let name = '';
       try { name = sessionStorage.getItem('quiz-name') || ''; } catch (e) { /* egal */ }
 
-      if (name) {
-        nachLogin(session.user, name);
+      if (name || !session.user.is_anonymous) {
+        nachLogin(session.user, name || undefined);
       } else {
         // Namensfeld zeigen
         Rm.user = session.user;
