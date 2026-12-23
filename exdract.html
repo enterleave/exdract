@@ -348,6 +348,10 @@
   .wzreihe { gap: 4px 6px; }
   /* Auktion */
   .aukBild { padding: 12px; text-align: center; }
+  #aukGalerie { padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  #aukGalerie[hidden] { display: none; }
+  #aukGalerie img { width: 100%; display: block; border-radius: 4px; }
+  #aukGalerie .leer { aspect-ratio: 3/4; background: #0001; border-radius: 4px; }
   .aukBild img { display: block; margin: 0 auto; max-width: 100%; max-height: 46vh; object-fit: contain; }
   .aukHoch { font-size: clamp(19px, 5.2vw, 28px); font-weight: 700; text-align: center; overflow-wrap: anywhere; }
   .aukKonto { text-align: center; font-size: 14px; margin-top: 4px; opacity: .85; }
@@ -438,6 +442,7 @@
       <button class="feld mini" id="btnEinladen" type="button" hidden>Einladen</button>
       <button class="feld mini" id="btnRaeume" type="button" hidden>Räume</button>
       <button class="feld mini" id="btnRaumLoeschen" type="button" hidden>Raum löschen</button>
+      <button class="feld mini" id="btnNameAendern" type="button" hidden>Name ändern</button>
     </div>
   </section>
 
@@ -644,7 +649,7 @@
     </div>
     <div class="box schmal rough-host" id="sitBox">
       <p class="raumtext" id="sitText"></p>
-      <div class="eingabe rough-host" id="sitWrap" style="margin-top:12px"><input id="sitFeld" type="text" maxlength="120" placeholder="z. B. Gunni's Upload ist schon wieder bei 56 kbit/s" autocomplete="off"></div>
+      <div class="eingabe rough-host" id="sitWrap" style="margin-top:12px"><input id="sitFeld" type="text" maxlength="120" placeholder="z. B. Ein Pinguin fährt Skateboard" autocomplete="off"></div>
       <button class="feld" id="btnSitAdd" type="button" style="margin-top:10px">Hinzufügen</button>
       <div class="sitListe" id="sitListe"></div>
       <p class="meldung" id="sitMeldung" aria-live="polite"></p>
@@ -664,6 +669,7 @@
       <div class="rundenInfo" id="aukInfo"></div>
       <div class="timer klein" id="aukTimer">00:10</div>
     </div>
+    <div class="box schmal rough-host" id="aukGalerie" hidden></div>
     <div class="box schmal rough-host aukBild" id="aukBild" hidden>
       <img id="aukImg" alt="Gezeichnetes Bild" hidden>
       <p class="raumtext" id="aukBildInfo" style="margin-top:8px"></p>
@@ -730,12 +736,13 @@
   // Zeichnen live senden: ungefähr so viele Nachrichten pro Sekunde insgesamt (Supabase Free: 100/s, Pro: 500/s)
   const EVENTS_ZEICHNEN = 60;
   // Auktion (Millisekunden)
+  const AUK_VOR = 10000;     // Galerie vor der Auktion
   const AUK_ZEIT = 10000;    // Zeit pro Bild
   const AUK_NACH = 5000;     // Gebot in den letzten 5 s setzt die Restzeit auf 5 s
   const AUK_PAUSE = 5000;    // Pause nach dem Zuschlag
   // Spielmodus „Situationen“
-  const P_SIT = 60;          // Punkte für eine richtig erratene Situation (alle, die sie erraten)
-  const P_VOTE = 5;          // Punkte pro Stimme für einen Vorschlag
+  const P_SIT = 30;          // Punkte für eine richtig erratene Situation (alle, die sie erraten)
+  const P_VOTE = 1;          // Punkte pro Stimme für einen Vorschlag
   const VOTE_ZEIT = 15000;   // Abstimmung (ms)
   const VOTE_STIMMEN = 5;    // Stimmen pro Person und Bild
   const VOTE_ERG = 7000;     // Anzeige des Ergebnisses (ms)
@@ -1601,6 +1608,7 @@
     btnEinladen.hidden = !Rm.aktiv;
     btnRaeume.hidden = !konfiguriert();
     btnRaumLoeschen.hidden = !(Rm.aktiv && Rm.owner);
+    $('btnNameAendern').hidden = !(Rm.admin && !Sp.aktiv);
     const rt = Rm.user ? 'Räume' : 'Anmelden';
     if (btnRaeume.textContent !== rt) { btnRaeume.textContent = rt; drawRough(btnRaeume); }
   }
@@ -2328,7 +2336,9 @@
     const term = G.terms[G.i];
     Sp.spieler.forEach(function (p) {
       if (G.weg[p.sid] || G.richtig[p.sid]) return;     // wer richtig lag, hat seine Punkte schon
-      const pt = p.sid === G.erkl ? (G.reihe > 0 ? P_ERKL_OK : P_ERKL_NICHT) : (G.runden[G.i].sit ? 0 : P_NICHT);
+      const pt = G.runden[G.i].sit
+        ? (p.sid === G.erkl ? Math.ceil(Object.keys(G.versuche || {}).reduce(function (a, k) { return a + (+G.versuche[k] || 0); }, 0) / 2) : 0)
+        : (p.sid === G.erkl ? (G.reihe > 0 ? P_ERKL_OK : P_ERKL_NICHT) : P_NICHT);
       G.rundePunkte[p.sid] = pt;
       G.punkte[p.sid] = (G.punkte[p.sid] || 0) + pt;
     });
@@ -2783,6 +2793,7 @@
 
   /* ================= Bilder: Sammelkarte mit Weihnachtsrahmen ================= */
   const KARTE_TITEL = 'FACHINFORMATRIX TRADING CARDS | X-Mas Edition';
+  const KARTE_UNTERTITEL = 'FiSi das geschafft haben und Fi AE\'les begannt.';
   const datumText = function (iso) {
     let d = iso ? new Date(iso) : new Date();
     if (isNaN(d.getTime())) d = new Date();
@@ -2801,7 +2812,7 @@
   // outW = Breite der Ausgabe in Pixeln (leer = volle Auflösung)
   function rahmenBild(q, meta, outW) {
     const sit = !!meta.sit;
-    const CB = 18, SIDE = 66, TOPH = 104;
+    const CB = 18, SIDE = 66, TOPH = 128;
     // Beste Vorschläge als Name: "Vorschlag" (Strings aus älteren Bildern gehen auch); lange Vorschläge laufen in höchstens 2 Zeilen
     const VMAX = (BW + 2 * SIDE - 2 * (CB + 78)) * 0.5;
     const vorschl = [];
@@ -2890,7 +2901,7 @@
       if (t % 2) { flocke(42, py, 11); flocke(W - 42, py, 11); } else { kugel(42, py, 10); kugel(W - 42, py, 10); }
     }
     // oben: Kugel und Flocke links und rechts neben dem Titel
-    kugel(112, 58, 11); flocke(160, 56, 12); kugel(W - 112, 58, 11); flocke(W - 160, 56, 12);
+    kugel(112, 72, 11); flocke(160, 70, 12); kugel(W - 112, 72, 11); flocke(W - 160, 70, 12);
     stechpalme(CB + 30, CB + 30, Math.PI / 4);
     stechpalme(W - CB - 30, CB + 30, 3 * Math.PI / 4);
     stechpalme(CB + 30, H - CB - 30, -Math.PI / 4);
@@ -2901,7 +2912,12 @@
     let tp = 44;
     do { x.font = FONT(tp); tp -= 2; } while (x.measureText(KARTE_TITEL).width > W * 0.58 && tp > 14);
     x.fillStyle = '#f6e7b8';
-    x.fillText(KARTE_TITEL, W / 2, (CB + TOPH) / 2 + 2);
+    x.fillText(KARTE_TITEL, W / 2, 56);
+    // Untertitel
+    let up = 24;
+    do { x.font = FONT(up); up -= 1; } while (x.measureText(KARTE_UNTERTITEL).width > W * 0.74 && up > 12);
+    x.fillStyle = '#d9b24c';
+    x.fillText(KARTE_UNTERTITEL, W / 2, 98);
 
     // das Bild selbst
     x.fillStyle = '#fbf6e8'; x.fillRect(SIDE, TOPH, BW, bh);
@@ -3084,8 +3100,8 @@
     sendeRaum('astart', { l: A.liste, konto: A.konto, max: A.max });
     zeigeSeite('auktion');
     A.aktiv = true;       // zeigeSeite setzt beim Verlassen anderer Seiten nichts zurück, hier zur Sicherheit
-    aukZeigen();
-    auktionNaechstes();
+    galerieStart();
+    A.weiter = setTimeout(auktionNaechstes, AUK_VOR);
   }
 
   // Gastgeber: Bilder zufällig an die Spielenden verteilen (möglichst gleichmäßig)
@@ -3135,7 +3151,32 @@
     A.aktiv = true;
     zeigeSeite('auktion');
     A.aktiv = true;
+    galerieStart();
+  }
+  function galerieStart() {
+    A.vor = true;
+    A.vorEnd = performance.now() + AUK_VOR;
+    A.liste.forEach(function (b, i) { aukBildLaden(b.id, i, 0); });
+    clearInterval(A.timer);
+    A.timer = setInterval(aukTick, 200);
     aukZeigen();
+    aukTick();
+  }
+  function galerieZeigen() {
+    const g = $('aukGalerie');
+    g.hidden = !A.vor;
+    if (!A.vor) return;
+    if (g.dataset.n !== String(A.liste.length) || A.liste.some(function (b) { return !!A.cache[b.id] !== (g.querySelector('[data-id="' + b.id + '"]') && g.querySelector('[data-id="' + b.id + '"]').tagName === 'IMG'); })) {
+      g.dataset.n = String(A.liste.length);
+      g.innerHTML = '';
+      A.liste.forEach(function (b) {
+        let e;
+        if (A.cache[b.id]) { e = document.createElement('img'); e.src = A.cache[b.id]; e.alt = b.begriff; }
+        else { e = document.createElement('div'); e.className = 'leer'; }
+        e.dataset.id = b.id;
+        g.appendChild(e);
+      });
+    }
   }
 
   function aukZuruecksetzen() {
@@ -3143,7 +3184,7 @@
     clearTimeout(A.weiter); A.weiter = null;
     clearTimeout(A.bereitT); A.bereitT = null;
     A.modus = 'auktion'; aukErgBox._fertig = false;
-    A.aktiv = false; A.fertig = false; A.liste = []; A.k = -1; A.hoch = 0; A.hochSid = ''; A.hochName = '';
+    A.aktiv = false; A.vor = false; A.fertig = false; A.liste = []; A.k = -1; A.hoch = 0; A.hochSid = ''; A.hochName = '';
     A.laeuft = false; A.konto = {}; A.res = []; A.cache = {}; A.laden = {};
     aukImg.removeAttribute('src'); aukImg.dataset.id = ''; aukImg.hidden = true;
     aukErgBox.hidden = true;
@@ -3157,6 +3198,7 @@
   function auktionNaechstes() {
     A.weiter = null;
     if (!istHost() || !A.aktiv) return;
+    A.vor = false;
     A.k++;
     if (A.k >= A.liste.length) { auktionEnde(); return; }
     A.hoch = 0; A.hochSid = ''; A.hochName = ''; A.laeuft = true;
@@ -3190,7 +3232,8 @@
     if (!A.aktiv || !Sp.aktiv || m.f !== Sp.hostSid || istHost()) return;
     const k = +m.k;
     if (!(k >= 0 && k < A.liste.length)) return;
-    const neu = k !== A.k;
+    const neu = k !== A.k || A.vor;
+    A.vor = false;
     A.k = k; A.hoch = +m.v || 0; A.hochSid = String(m.s || ''); A.hochName = String(m.n || '').slice(0, 20);
     A.laeuft = true;
     A.endAt = performance.now() + (+m.r || 0);
@@ -3209,6 +3252,12 @@
   }
 
   function aukTick() {
+    if (A.vor) {
+      const vr = Math.max(0, Math.ceil((A.vorEnd - performance.now()) / 1000));
+      aukTimerEl.textContent = zeitText(vr);
+      aukTimerEl.classList.remove('knapp');
+      return;
+    }
     const rest = A.laeuft ? Math.max(0, Math.ceil((A.endAt - performance.now()) / 1000)) : 0;
     aukTimerEl.textContent = zeitText(rest);
     aukTimerEl.classList.toggle('knapp', A.laeuft && rest <= 5);
@@ -3397,12 +3446,13 @@
     const ich = A.konto[Rm.sid] || 0;
     const b = A.liste[A.k];
     if (btnAukBeenden.textContent !== 'Wirklich?') btnAukBeenden.textContent = istHost() ? 'Beenden' : 'Verlassen';
-    aukInfoEl.textContent = A.fertig ? (A.modus === 'zufall' ? 'Bilder verteilt' : 'Auktion beendet') : (b ? 'Bild ' + (A.k + 1) + ' von ' + A.liste.length : 'Gleich geht’s los …');
+    aukInfoEl.textContent = A.vor ? 'Alle Bilder im Überblick' : A.fertig ? (A.modus === 'zufall' ? 'Bilder verteilt' : 'Auktion beendet') : (b ? 'Bild ' + (A.k + 1) + ' von ' + A.liste.length : 'Gleich geht’s los …');
 
     // Bild
     const bildBox = $('aukBild');
-    bildBox.hidden = A.fertig || !b;
-    if (b && !A.fertig) {
+    galerieZeigen();
+    bildBox.hidden = A.fertig || !b || A.vor;
+    if (b && !A.fertig && !A.vor) {
       const src = A.cache[b.id];
       if (src) {
         if (aukImg.dataset.id !== b.id) { aukImg.src = src; aukImg.dataset.id = b.id; }
@@ -3413,7 +3463,7 @@
 
     // Gebotsbereich
     const gebotBox = $('aukGebot');
-    gebotBox.hidden = A.fertig;
+    gebotBox.hidden = A.fertig || A.vor;
     if (!A.fertig) {
       const e = A.res[A.k];
       if (A.laeuft) aukHochEl.textContent = A.hoch ? 'Höchstgebot: ' + A.hoch + ' P. – ' + A.hochName : 'Noch kein Gebot';
@@ -3582,7 +3632,7 @@
     });
     const info = document.createElement('p');
     info.className = 'raumtext';
-    info.textContent = 'Alle geben vorab Situationen, Sätze oder Beschreibungen ein. Eine Person zeichnet sie, alle anderen haben je 5 Versuche (60 Punkte für „richtig“). Danach stimmen alle 15 Sekunden anonym über die Vorschläge ab.';
+    info.textContent = 'Alle geben vorab Situationen, Sätze oder Beschreibungen ein. Eine Person zeichnet sie, alle anderen haben je 5 Versuche (30 Punkte für „richtig“, danach kann man nicht mehr raten). Danach stimmen alle 15 Sekunden anonym über die Vorschläge ab: 1 Punkt pro Stimme. Die zeichnende Person bekommt einen halben Punkt (aufgerundet) pro abgegebenem Vorschlag.';
     sitEinstEl.appendChild(info);
     const reihe = document.createElement('div');
     reihe.className = 'sitRegler';
@@ -3635,8 +3685,8 @@
   const sitFeld = $('sitFeld'), sitListeEl = $('sitListe'), sitStatusEl = $('sitStatus'), sitMeldungEl = $('sitMeldung');
   const btnSitLos = $('btnSitLos'), btnSitFertig = $('btnSitFertig'), btnSitAdd = $('btnSitAdd');
 
-  // Pro Person so viele Situationen wie nötig (mindestens SIT_MAX_PRO), damit jede Runde für alle reicht
-  const sitMax = function () { return Math.max(SIT_MAX_PRO, Sit.runden); };
+  // Pro Person höchstens so viele Situationen wie gewählte Runden (bei 5 Runden also 5)
+  const sitMax = function () { return Sit.runden; };
   // Benötigt werden Runden × Spieler Situationen (jede Person zeichnet pro Runde einmal)
   const sitBedarf = function () { return Sit.runden * Math.max(1, Sp.spieler.filter(function (p) { return !G.weg[p.sid]; }).length); };
 
@@ -3757,7 +3807,7 @@
     const fertig = !!(Sit.stat.ok && Sit.stat.ok[Rm.sid]);
     btnSitFertig.textContent = fertig ? 'Doch noch ändern' : 'Fertig';
     drawRough(btnSitFertig);
-    $('sitText').textContent = 'Gib Situationen, Sätze oder Beschreibungen ein, die gezeichnet und erraten werden sollen (z. B. „Gunnis Upload ist schon wieder bei 28 kbit/s“). Höchstens ' + sitMax() + ' pro Person. Gespielt werden ' + Sit.runden + (Sit.runden === 1 ? ' Runde' : ' Runden') + ' à ' + Sit.zeit + ' s, in jeder Runde zeichnet jede Person einmal – es werden also ' + sitBedarf() + ' Situationen gebraucht. Wer zeichnet, kennt nur die Situation, nicht, von wem sie ist.';
+    $('sitText').textContent = 'Gib Situationen, Sätze oder Beschreibungen ein, die gezeichnet und erraten werden sollen (z. B. „Ein Pinguin fährt Skateboard“). Höchstens ' + sitMax() + ' pro Person. Gespielt werden ' + Sit.runden + (Sit.runden === 1 ? ' Runde' : ' Runden') + ' à ' + Sit.zeit + ' s, in jeder Runde zeichnet jede Person einmal – es werden also ' + sitBedarf() + ' Situationen gebraucht. Wer zeichnet, kennt nur die Situation, nicht, von wem sie ist.';
     btnSitLos.hidden = !istHost();
     if (istHost()) {
       btnSitLos.textContent = 'Spiel starten (' + summe + ' / ' + sitBedarf() + ' Situationen)';
@@ -3968,7 +4018,7 @@
   function initSpiel() {
     // handgezeichnete Ränder
     [['regelnBox', '#f6eedb', 2.2], ['btnRegelnZurueck', NORMAL, 2], ['btnStarten', '#e3cfa6', 2.2],
-     ['btnBegriffe', NORMAL, 1.9], ['btnRegeln', NORMAL, 1.9], ['btnEinladen', NORMAL, 1.9], ['btnRaeume', NORMAL, 1.9], ['btnRaumLoeschen', NORMAL, 1.9], ['btnName', '#e3cfa6', 2.1], ['nameWrap', '#fffaf0'], ['btnAdminZeigen', NORMAL, 1.9], ['btnAdminZurueck', NORMAL, 1.9],
+     ['btnBegriffe', NORMAL, 1.9], ['btnRegeln', NORMAL, 1.9], ['btnEinladen', NORMAL, 1.9], ['btnRaeume', NORMAL, 1.9], ['btnRaumLoeschen', NORMAL, 1.9], ['btnNameAendern', NORMAL, 1.9], ['btnName', '#e3cfa6', 2.1], ['nameWrap', '#fffaf0'], ['btnAdminZeigen', NORMAL, 1.9], ['btnAdminZurueck', NORMAL, 1.9],
      ['loginBox', '#f6eedb', 2.2], ['mailWrap', '#fffaf0'], ['pwWrap', '#fffaf0'], ['btnLogin', '#e3cfa6', 2.1], ['btnLoginLokal', NORMAL, 2.1],
      ['raumBox', '#f6eedb', 2.2], ['btnRaeumeZurueck', NORMAL, 2], ['btnRaumNeu', '#e3cfa6', 2.1], ['codeWrap', '#fffaf0'],
      ['btnBeitreten', '#e3cfa6', 2.1], ['btnAbmelden', '#e2b9a2', 2.1],
@@ -4012,6 +4062,15 @@
       leisteNotiz('Link: ' + link, 20000);
     });
     let loeschBereit = false, loeschTm = null;
+    $('btnNameAendern').addEventListener('click', function () {
+      if (Sp.aktiv) return;
+      const n = (window.prompt('Neuer Name:', Rm.name) || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      if (!n || n === Rm.name) return;
+      Rm.name = n;
+      try { sessionStorage.setItem('quiz-name', n); } catch (e) { /* egal */ }
+      if (Rm.ch && Rm.joined) { try { const r = Rm.ch.track({ sid: Rm.sid, name: Rm.name, t: Date.now() }); if (r && r.catch) r.catch(function () {}); } catch (e) { /* egal */ } }
+      zeigeLeiste();
+    });
     btnRaumLoeschen.addEventListener('click', async function () {
       if (!loeschBereit) {
         loeschBereit = true;
