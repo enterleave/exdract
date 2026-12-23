@@ -323,6 +323,9 @@
     100% { transform: scale(1.25); opacity: 0; }
   }
 
+  .rundenPause { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; font-size: 13px; }
+  .rundenPause[hidden] { display: none; }
+
   /* Reaktionen */
   .emo { position: absolute; bottom: 90px; text-align: center; animation: emoHoch 2.6s ease-out forwards; }
   .emo .bild { display: block; font-size: 44px; line-height: 1.1; }
@@ -642,6 +645,7 @@
       <div class="frage"><span>?</span></div>
       <div class="ratenListe" id="ratenListe"></div>
       <p class="rundeMeldung" id="rundeMeldung" aria-live="polite"></p>
+      <div class="rundenPause" id="rundenPause" hidden><span id="rundenPauseText"></span><button class="feld mini" id="btnNaechste" type="button" hidden>Gleich weiter</button></div>
     </div>
     <div class="mitte" id="mitte">
       <div class="timer gross" id="timerGross">00:30</div>
@@ -814,7 +818,8 @@
   const P_VOTE = 1;          // Punkte pro Stimme für einen Vorschlag
   const VOTE_ZEIT = 90000;   // Abstimmung: endet, sobald alle „Fertig“ sind, spätestens nach dieser Zeit (ms)
   const VOTE_STIMMEN = 5;    // Stimmen pro Person und Bild
-  const VOTE_ERG = 7000;     // Anzeige des Ergebnisses (ms)
+  const RUNDEN_PAUSE = 12000; // Zeit zum Lachen und Besprechen zwischen zwei Runden (ms)
+  const VOTE_ERG = 12000;    // Anzeige des Ergebnisses (ms)
   const SIT_SCHWELLE = 0.7;  // Ähnlichkeit (0–1), ab der eine Beschreibung als „erraten“ gilt
   const SIT_MAX_PRO = 5;     // Situationen pro Person
   const SIT_VERSUCHE = 5;    // Versuche pro Person
@@ -1624,8 +1629,27 @@
   const bereinigt = a => (Array.isArray(a) ? a : []).map(function (w) { return String(w == null ? '' : w).replace(/\s+/g, ' ').trim().slice(0, 40); }).filter(Boolean);
   function eindeutig(liste) {
     const g = new Set(), out = [];
-    liste.forEach(function (w) { const k = w.toLowerCase(); if (!g.has(k)) { g.add(k); out.push(w); } });
+    liste.forEach(function (w) { const k = norm(w); if (!g.has(k)) { g.add(k); out.push(w); } });      // auch „T-Shirt“ und „TShirt“ gelten als gleich
     return out;
+  }
+  /* Schon gespielte Wörter merken (im Browser des Gastgebers): erst kommen alle ungespielten dran,
+     danach die, die am längsten her sind. */
+  const BENUTZT_KEY = 'quiz-benutzt-v1', BENUTZT_MAX = 5000;
+  function wortKey(w) { return norm(w) || String(w).toLowerCase(); }
+  function benutztLesen() {
+    try { const l = JSON.parse(localStorage.getItem(BENUTZT_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+  }
+  function wortBenutzt(w) {
+    const k = wortKey(w), l = benutztLesen().filter(function (x) { return x !== k; });
+    l.push(k);
+    try { localStorage.setItem(BENUTZT_KEY, JSON.stringify(l.slice(-BENUTZT_MAX))); } catch (e) { /* dann ohne Gedächtnis */ }
+  }
+  function frischeWoerter(pool, n) {
+    const alt = new Map();
+    benutztLesen().forEach(function (k, i) { alt.set(k, i); });
+    const neu = mischen(pool.filter(function (w) { return !alt.has(wortKey(w)); }));
+    const gespielt = pool.filter(function (w) { return alt.has(wortKey(w)); }).sort(function (a, b) { return alt.get(wortKey(a)) - alt.get(wortKey(b)); });
+    return mischen(neu.concat(gespielt).slice(0, n));
   }
   // Der Pool „Random“ liegt zusätzlich in der Supabase-Tabelle quiz_random_pool (für alle gleich).
   let dbRandom = [];
@@ -2338,7 +2362,7 @@
       return;
     }
     modiHinweis.textContent = '';
-    mischen(pool);
+    pool = frischeWoerter(pool, runden.length);
     rundeStoppen();
     Sp.aktiv = true; Sp.hostSid = Rm.sid; Sp.spieler = spieler; Sp.spiel = uid();
     G.bildGesichert = -1; G.zahlZ = 0;
@@ -2444,6 +2468,7 @@
     }
     standMerken(i);
     const term = G.terms[i];
+    if (!(G.runden[i] && G.runden[i].sit)) wortBenutzt(term);
     if (e.sid !== Rm.sid) sendeRaum('term', { i: i, to: e.sid, b: term });
     const R = G.runden[i], muster = R && R.modus === 'zeichnen' && !R.sit ? strichMuster(term, -1) : '';
     sendeRaum('runde', { i: i, e: e.sid, l: muster });
@@ -2455,6 +2480,7 @@
     clearInterval(G.timer); G.timer = null;
     clearInterval(G.vorlauf); G.vorlauf = null;
     clearTimeout(G.weiter); G.weiter = null;
+    clearInterval(G.zaehlT); G.zaehlT = null; $('rundenPause').hidden = true;
     clearInterval(G.warteT); G.warteT = null;
     G.pause = null; pauseLayer.hidden = true;
     clearTimeout(G.voteT); G.voteT = null; clearInterval(G.voteC); G.voteC = null; G.voteH = null; G.vote = null;
@@ -3020,7 +3046,7 @@
     standMerken(G.i + 1);
     zeigeRundeEnde(grund, term, G.rundePunkte);
     if (G.runden[G.i].sit) voteStart();      // Situationen: erst Abstimmung, dann weiter
-    else G.weiter = setTimeout(naechste, 4500);
+    else G.weiter = setTimeout(naechste, RUNDEN_PAUSE);
   }
 
   function zeigeRundeEnde(grund, term, pr) {
@@ -3048,7 +3074,34 @@
     if (!(Rr && Rr.sit)) popWort(term, 'zeig');
     rangZeigen();
     ratenAnzeige();
+    if (!(Rr && Rr.sit)) rundenPauseZeigen();
     if (!G.ich) ratenListeEl.classList.add('fertig');
+  }
+
+  // Countdown bis zur nächsten Runde; der Gastgeber kann abkürzen
+  function pauseZaehlen(ms, zeigen) {
+    const bis = performance.now() + ms;
+    clearInterval(G.zaehlT);
+    const tick = function () {
+      const rest = Math.max(0, Math.ceil((bis - performance.now()) / 1000));
+      zeigen(rest);
+      if (!rest) { clearInterval(G.zaehlT); G.zaehlT = null; }
+    };
+    G.zaehlT = setInterval(tick, 250);
+    tick();
+  }
+  function rundenPauseZeigen() {
+    const letzte = G.i + 1 >= G.runden.length;
+    $('rundenPause').hidden = false;
+    const b = $('btnNaechste');
+    b.hidden = !istHost();
+    if (!b.hidden) drawRough(b);
+    pauseZaehlen(RUNDEN_PAUSE, function (s) { $('rundenPauseText').textContent = (letzte ? 'Ergebnis in ' : 'Nächste Runde in ') + s + ' s'; });
+  }
+  function naechsteJetzt() {
+    if (!istHost() || G.laeuft || !G.ended || !G.weiter) return;
+    clearTimeout(G.weiter); G.weiter = null;
+    naechste();
   }
 
   // Gastgeber: nächste Runde oder Ende
@@ -4985,6 +5038,7 @@
   }
   function voteFertig() {
     const V = G.vote;
+    if (!V) naechsteJetzt();      // Ergebnis wird schon gezeigt
     if (!V || !V.laeuft) return;
     V.fertig = !V.fertig;
     if (istHost()) hostFertig(Rm.sid, G.i, V.fertig);
@@ -5097,8 +5151,11 @@
     rangZeigen();
     voteLayer.hidden = false;
     voteTitelEl.textContent = 'Ergebnis der Abstimmung';
-    voteTimerEl.textContent = '';
-    $('btnVoteFertig').hidden = true;
+    pauseZaehlen(VOTE_ERG, function (s) { voteTimerEl.textContent = zeitText(s); });
+    const bw = $('btnVoteFertig');
+    bw.hidden = !istHost();
+    bw.textContent = 'Gleich weiter';
+    if (!bw.hidden) drawRough(bw);
     voteRichtigEl.textContent = 'Richtig war: ' + (G.endeTerm || '');
     const mein = m.pr && m.pr[Rm.sid];
     voteInfoEl.textContent = mein ? 'Du bekommst in dieser Runde insgesamt ' + mein + ' Punkte.' : '';
@@ -5129,7 +5186,7 @@
      ['btnBeitreten', '#e3cfa6', 2.1], ['btnAbmelden', '#e2b9a2', 2.1],
      ['btnZoom', NORMAL, 1.9], ['btnAlles', '#e2b9a2', 1.9],
      ['btnBeenden', NORMAL, 2], ['btnPause', NORMAL, 2], ['btnWeiter', '#e3cfa6', 2.2], ['begriffBox', '#f6eedb', 2.2], ['zeichenRahmen', '#f6eedb', 2.2], ['werkzeuge', '#f6eedb', 2],
-     ['ratenWrap', '#fffaf0'], ['btnRaten', '#e3cfa6', 2.1], ['btnEmo', NORMAL, 2.1], ['btnVoteFertig', '#e3cfa6', 2.1],
+     ['ratenWrap', '#fffaf0'], ['btnRaten', '#e3cfa6', 2.1], ['btnEmo', NORMAL, 2.1], ['btnVoteFertig', '#e3cfa6', 2.1], ['btnNaechste', '#e3cfa6', 1.9],
      ['endeBox', '#f6eedb', 2.2], ['btnNochmal', '#e3cfa6', 2.1], ['btnAukStart', '#e3cfa6', 2.1], ['btnZufall', '#e3cfa6', 2.1], ['btnAlleBilder', '#e3cfa6', 2.1], ['btnAlleBilder2', '#e3cfa6', 2.1],
      ['aukBild', '#f6eedb', 2.2], ['aukGebot', '#f6eedb', 2.2], ['aukErgebnisBox', '#f6eedb', 2.2], ['aukWrap', '#fffaf0'],
      ['btnAukBeenden', NORMAL, 2], ['btnSitZurueck', NORMAL, 2], ['sitBox', '#f6eedb', 2.2], ['sitWrap', '#fffaf0'],
@@ -5206,6 +5263,7 @@
     $('btnNochmal').addEventListener('click', function () { Sp.aktiv = false; zeigeSeite('lobby'); });
     aukVerdrahten();
     $('btnVoteFertig').addEventListener('click', voteFertig);
+    $('btnNaechste').addEventListener('click', naechsteJetzt);
     sitVerdrahten();
     baueSpielmodus();
 
